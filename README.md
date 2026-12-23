@@ -154,9 +154,6 @@ ALLOWED_ORIGINS=http://localhost:5173
 
 Configure SMTP variables only when email notifications are required. The administrator account is created or updated from `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` when the backend initializes the database.
 
-## Deployment
-
-The live frontend is hosted on Vercel, with the Flask backend deployed separately. The project supports a Neon PostgreSQL database. See [`README_DEPLOYMENT.md`](./README_DEPLOYMENT.md) for deployment steps and environment configuration.
 
 ## Testing
 
