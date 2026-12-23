@@ -1,172 +1,384 @@
 <template>
   <!-- Loading State -->
-  <div v-if="isLoading" class="h-full flex items-center justify-center text-slate-400">
-    Loading tracking details...
+  <div
+    v-if="isLoading"
+    role="status"
+    aria-busy="true"
+    class="max-w-7xl mx-auto w-full min-w-0 space-y-5 sm:space-y-6 font-sans animate-fade-in"
+  >
+    <!-- Header skeleton -->
+    <div class="bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#3B82F6]" aria-hidden="true"></div>
+      <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-2.5 min-w-0 flex-1">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+            <Loader2 class="w-3.5 h-3.5 animate-spin text-[#2563EB] shrink-0" aria-hidden="true" />
+            <span>Loading tracking details...</span>
+          </div>
+          <div class="h-7 w-56 max-w-full rounded-lg bg-slate-200/80 animate-pulse"></div>
+          <div class="h-4 w-40 max-w-full rounded-md bg-slate-200/60 animate-pulse"></div>
+        </div>
+        <div class="h-[42px] w-full sm:w-44 rounded-xl bg-slate-200/80 animate-pulse shrink-0"></div>
+      </div>
+    </div>
+
+    <!-- Grid skeleton -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
+      <div class="lg:col-span-2 space-y-5 sm:space-y-6">
+        <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 space-y-5 animate-pulse">
+          <div class="flex justify-between gap-4">
+            <div class="space-y-2 flex-1">
+              <div class="h-5 w-36 rounded bg-slate-200/80"></div>
+              <div class="h-3.5 w-64 max-w-full rounded bg-slate-200/60"></div>
+            </div>
+            <div class="h-7 w-24 rounded-full bg-slate-200/70 shrink-0"></div>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-slate-100"></div>
+          <div class="space-y-4 pt-2">
+            <div v-for="n in 4" :key="n" class="flex items-center gap-3.5">
+              <div class="w-8 h-8 rounded-full bg-slate-200/80 shrink-0"></div>
+              <div class="space-y-1.5 flex-1">
+                <div class="h-4 w-32 rounded bg-slate-200/80"></div>
+                <div class="h-3 w-44 max-w-full rounded bg-slate-200/60"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 space-y-3 animate-pulse">
+          <div class="h-5 w-28 rounded bg-slate-200/80"></div>
+          <div class="h-12 w-full rounded-xl bg-slate-100"></div>
+          <div class="h-12 w-full rounded-xl bg-slate-100"></div>
+        </div>
+      </div>
+      <div class="space-y-5 sm:space-y-6">
+        <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 space-y-3 animate-pulse">
+          <div class="h-5 w-36 rounded bg-slate-200/80"></div>
+          <div v-for="n in 3" :key="n" class="h-10 rounded-xl bg-slate-100"></div>
+        </div>
+        <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 space-y-3 animate-pulse">
+          <div class="h-5 w-24 rounded bg-slate-200/80"></div>
+          <div class="h-44 rounded-xl bg-slate-100"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- No complaint selected: let the user pick one instead of a dead end -->
-  <div v-else-if="!route.params.id" class="max-w-5xl mx-auto py-6">
-    <ComplaintPicker title="Select a Complaint to Track"
-      subtitle="Choose one of your complaints to see its full tracking timeline." action-label="Track"
-      empty-message="No complaints available to track." @select="(id) => router.push(`/citizen/track/${id}`)" />
+  <div v-else-if="!route.params.id" class="max-w-5xl mx-auto w-full min-w-0 py-4 sm:py-6 font-sans animate-fade-in">
+    <ComplaintPicker
+      title="Select a Complaint to Track"
+      subtitle="Choose one of your complaints to see its full tracking timeline."
+      action-label="Track"
+      empty-message="No complaints available to track."
+      @select="(id) => router.push(`/citizen/track/${id}`)"
+    />
   </div>
 
   <!-- Complaint Not Found State -->
-  <div v-else-if="!complaint" class="h-full flex items-center justify-center">
-    <div class="text-center">
-      <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
-        <SearchX class="w-10 h-10 text-slate-400" />
-      </div>
-      <h2 class="text-2xl font-bold text-slate-900 mb-2">Complaint Not Found</h2>
-      <p class="text-slate-500 mb-6">The Complaint ID you are looking for does not exist.</p>
-      <router-link to="/citizen/complaints"
-        class="px-6 py-3 bg-[#2563EB] text-white rounded-lg font-medium hover:bg-[#1E40AF]">
-        Return to My Complaints
-      </router-link>
+  <div
+    v-else-if="!complaint"
+    class="max-w-2xl mx-auto w-full min-w-0 py-14 sm:py-20 px-5 sm:px-8 text-center bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 font-sans animate-fade-in"
+  >
+    <div class="w-20 h-20 bg-slate-50 ring-1 ring-inset ring-slate-200/90 rounded-2xl flex items-center justify-center mx-auto mb-5">
+      <SearchX class="w-9 h-9 text-slate-400" aria-hidden="true" />
     </div>
+    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">Complaint Not Found</h2>
+    <p class="text-sm sm:text-[15px] text-slate-500 max-w-sm mx-auto leading-relaxed mb-6">
+      The Complaint ID you are looking for does not exist.
+    </p>
+    <router-link
+      to="/citizen/complaints"
+      class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[#2563EB] hover:bg-[#1E40AF] active:scale-[0.99] text-white rounded-xl text-sm font-semibold shadow-sm hover:shadow transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/50 focus-visible:ring-offset-1"
+    >
+      <ArrowLeft class="w-4 h-4 shrink-0" aria-hidden="true" />
+      <span>Return to My Complaints</span>
+    </router-link>
   </div>
 
   <!-- Complaint Found State -->
-  <div v-else class="max-w-7xl mx-auto space-y-8">
+  <div v-else class="max-w-7xl mx-auto w-full min-w-0 space-y-5 sm:space-y-6 font-sans animate-fade-in">
 
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-      <div>
-        <h1 class="text-3xl font-bold text-slate-900">Complaint Tracking</h1>
-        <div class="flex items-center gap-2 mt-1">
-          <span class="text-sm text-slate-500">Complaint ID:</span>
-          <span class="text-sm font-mono font-bold bg-slate-200 px-2 py-0.5 rounded">{{ complaint.id }}</span>
+    <header class="bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#3B82F6]" aria-hidden="true"></div>
+      <div class="p-5 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="min-w-0">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Complaint Tracking
+          </h1>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <span class="text-xs sm:text-sm font-medium text-slate-500">Complaint ID:</span>
+            <span class="text-xs sm:text-sm font-mono font-bold text-slate-800 bg-slate-100 ring-1 ring-inset ring-slate-200/90 px-2.5 py-0.5 rounded-lg tabular-nums">
+              {{ complaint.id }}
+            </span>
+          </div>
+        </div>
+        <div class="flex w-full sm:w-auto shrink-0">
+          <button
+            type="button"
+            @click="downloadReport"
+            class="w-full sm:w-auto min-h-[42px] px-4 py-2.5 border border-slate-200 bg-white rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 transition-all duration-200 inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+          >
+            <Download class="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+            <span>Download Report</span>
+          </button>
         </div>
       </div>
-      <div class="flex gap-3">
-        <button @click="downloadReport"
-          class="px-4 py-2 border border-slate-200 bg-white rounded-lg text-sm font-medium hover:bg-slate-50 flex items-center gap-2">
-          <Download class="w-4 h-4" /> Download Report
-        </button>
-      </div>
-    </div>
+    </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
 
-      <!-- Left Column: Progress Tracker -->
-      <div class="lg:col-span-2 space-y-6">
+      <!-- Left Column: Progress Tracker & Activity Log -->
+      <div class="lg:col-span-2 space-y-5 sm:space-y-6 min-w-0">
 
         <!-- Progress Tracker -->
-        <div class="bg-white p-8 rounded-[14px] shadow-sm border border-slate-100">
-          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900">Progress Status</h3>
-              <p class="text-sm text-slate-500 mt-1">{{ progressSummary }}</p>
+        <section class="bg-white p-5 sm:p-7 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3.5 sm:gap-4 mb-6">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0 mt-0.5">
+                <Activity class="w-[18px] h-[18px]" aria-hidden="true" />
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug">Progress Status</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">{{ progressSummary }}</p>
+              </div>
             </div>
-            <span :class="['px-3 py-1.5 rounded-full text-xs font-bold', statusPillClass]">{{ complaint.status }}</span>
+            <span
+              :class="[
+                'inline-flex items-center gap-1.5 self-start px-3 py-1.5 rounded-full text-xs font-bold ring-1 ring-inset whitespace-nowrap shrink-0',
+                statusPillClass
+              ]"
+            >
+              <span :class="['w-1.5 h-1.5 rounded-full shrink-0', isTerminal ? 'bg-emerald-500' : 'bg-[#2563EB]']" aria-hidden="true"></span>
+              <span>{{ complaint.status }}</span>
+            </span>
           </div>
-          <div class="h-2 rounded-full bg-slate-100 overflow-hidden mb-5" aria-label="Complaint progress">
-            <div class="h-full rounded-full transition-all duration-500" :class="isTerminal ? 'bg-green-500' : 'bg-[#2563EB]'" :style="{ width: `${progressPercent}%` }"></div>
-          </div>
-          <div class="flex flex-wrap gap-x-4 gap-y-2 mb-8 text-xs text-slate-500">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-green-500"></span> Completed</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#2563EB]"></span> Current</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-200"></span> Upcoming</span>
-            <span class="inline-flex items-center gap-1.5"><SkipForward class="w-3.5 h-3.5 text-slate-400" /> Skipped</span>
-          </div>
-          <div class="space-y-0">
-            <div v-for="(step, index) in timelineSteps" :key="step.title" class="relative pl-8 pb-8 last:pb-0">
-              <!-- Line Connector -->
-              <div v-if="index !== timelineSteps.length - 1"
-                class="absolute left-[15px] top-8 w-0.5 h-full bg-slate-100"></div>
 
-              <!-- Icon -->
-              <div :class="[
-                'absolute left-0 w-8 h-8 rounded-full flex items-center justify-center border-2 z-10 transition-colors',
-                step.status === 'completed' ? 'bg-green-100 border-[#22C55E]' :
-                  step.status === 'active' ? 'bg-blue-100 border-[#2563EB]' :
-                    step.status === 'skipped' ? 'bg-slate-100 border-slate-300' : 'bg-white border-slate-200'
-              ]">
-                <Check v-if="step.status === 'completed'" class="w-4 h-4 text-[#22C55E]" />
-                <div v-else-if="step.status === 'active'" class="w-2.5 h-2.5 bg-[#2563EB] rounded-full animate-pulse">
+          <!-- Progress Bar -->
+          <div
+            class="h-2.5 rounded-full bg-slate-100 overflow-hidden mb-5 ring-1 ring-inset ring-slate-200/60"
+            role="progressbar"
+            :aria-valuenow="progressPercent"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="Complaint progress"
+          >
+            <div
+              class="h-full rounded-full transition-all duration-500 ease-out"
+              :class="isTerminal ? 'bg-gradient-to-r from-emerald-400 to-emerald-500' : 'bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#3B82F6]'"
+              :style="{ width: `${progressPercent}%` }"
+            ></div>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap gap-x-4 gap-y-2 mb-6 sm:mb-7 pb-5 border-b border-slate-100 text-xs font-medium text-slate-500">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+              Completed
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#2563EB] shrink-0" aria-hidden="true"></span>
+              Current
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-200 ring-1 ring-inset ring-slate-300/70 shrink-0" aria-hidden="true"></span>
+              Upcoming
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <SkipForward class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+              Skipped
+            </span>
+          </div>
+
+          <!-- Self-Aligning Timeline Steps -->
+          <div>
+            <div
+              v-for="(step, index) in timelineSteps"
+              :key="step.title"
+              class="flex items-stretch gap-3.5 sm:gap-4 group"
+            >
+              <!-- Node & Connector Column -->
+              <div class="flex flex-col items-center shrink-0 w-8">
+                <div
+                  :class="[
+                    'w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-2 z-10 transition-all duration-200',
+                    step.status === 'completed'
+                      ? 'bg-emerald-50 border-[#22C55E] text-[#22C55E]'
+                      : step.status === 'active'
+                        ? 'bg-blue-50 border-[#2563EB] shadow-[0_0_0_4px_rgba(37,99,235,0.12)]'
+                        : step.status === 'skipped'
+                          ? 'bg-slate-100 border-slate-300 text-slate-400'
+                          : 'bg-white border-slate-200'
+                  ]"
+                >
+                  <Check v-if="step.status === 'completed'" class="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+                  <div v-else-if="step.status === 'active'" class="w-2.5 h-2.5 bg-[#2563EB] rounded-full animate-pulse"></div>
+                  <SkipForward v-else-if="step.status === 'skipped'" class="w-3.5 h-3.5" aria-hidden="true" />
+                  <div v-else class="w-2 h-2 bg-slate-200 rounded-full"></div>
                 </div>
-                <SkipForward v-else-if="step.status === 'skipped'" class="w-3.5 h-3.5 text-slate-400" />
-                <div v-else class="w-2.5 h-2.5 bg-slate-200 rounded-full"></div>
+                <span
+                  v-if="index !== timelineSteps.length - 1"
+                  :class="[
+                    'w-0.5 flex-1 my-1 rounded-full min-h-[24px]',
+                    step.status === 'completed' && timelineSteps[index + 1]?.status === 'completed'
+                      ? 'bg-emerald-300/90'
+                      : step.status === 'completed' && timelineSteps[index + 1]?.status === 'active'
+                        ? 'bg-blue-300/80'
+                        : 'bg-slate-200/80'
+                  ]"
+                  aria-hidden="true"
+                ></span>
               </div>
 
-              <div class="pt-0.5">
+              <!-- Step Content -->
+              <div class="flex-1 min-w-0 pb-6 group-last:pb-0 pt-0.5">
                 <div class="flex flex-wrap items-center gap-2">
-                  <p :class="['font-bold', step.status === 'active' ? 'text-[#2563EB]' : step.status === 'skipped' || step.status === 'unrecorded' ? 'text-slate-400' : 'text-slate-900']">{{ step.title }}</p>
-                  <span v-if="step.isCurrent" :class="['text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full', isTerminal ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-[#2563EB]']">{{ isTerminal ? 'Current outcome' : 'Current stage' }}</span>
+                  <p
+                    :class="[
+                      'text-sm sm:text-[15px] font-bold leading-snug break-words',
+                      step.status === 'active'
+                        ? 'text-[#2563EB]'
+                        : step.status === 'skipped' || step.status === 'unrecorded'
+                          ? 'text-slate-400'
+                          : step.status === 'upcoming'
+                            ? 'text-slate-500'
+                            : 'text-slate-900'
+                    ]"
+                  >
+                    {{ step.title }}
+                  </p>
+                  <span
+                    v-if="step.isCurrent"
+                    :class="[
+                      'text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ring-1 ring-inset whitespace-nowrap',
+                      isTerminal
+                        ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+                        : 'bg-blue-50 text-[#2563EB] ring-blue-600/20'
+                    ]"
+                  >
+                    {{ isTerminal ? 'Current outcome' : 'Current stage' }}
+                  </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1">{{ step.date || step.description }}</p>
+                <p class="text-xs font-medium text-slate-500 mt-1 flex items-center flex-wrap gap-1.5 tabular-nums break-words">
+                  <Clock v-if="step.date" class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                  <span>{{ step.date || step.description }}</span>
+                </p>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         <!-- Activity Timeline Table -->
-        <div class="bg-white p-6 rounded-[14px] shadow-sm border border-slate-100">
-          <h3 class="text-lg font-bold text-slate-900 mb-4">Activity Log</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+        <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0">
+          <div class="flex items-center gap-3 mb-4 sm:mb-5">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-500/15 flex items-center justify-center shrink-0">
+              <History class="w-[18px] h-[18px]" aria-hidden="true" />
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Activity Log</h3>
+          </div>
+
+          <div class="overflow-x-auto -mx-5 px-5 sm:mx-0 sm:px-0">
+            <table class="w-full min-w-[560px] text-left text-sm border-collapse">
               <thead>
-                <tr class="text-slate-500 uppercase text-[10px] tracking-wider border-b border-slate-100">
-                  <th class="pb-3 font-semibold">Date</th>
-                  <th class="pb-3 font-semibold">Status</th>
-                  <th class="pb-3 font-semibold">Transition</th>
-                  <th class="pb-3 font-semibold">Remarks</th>
+                <tr class="text-slate-500 uppercase text-[11px] tracking-wider border-b border-slate-200/80 bg-slate-50/70">
+                  <th class="py-3 px-3.5 font-semibold first:rounded-tl-xl whitespace-nowrap">Date</th>
+                  <th class="py-3 px-3.5 font-semibold whitespace-nowrap">Status</th>
+                  <th class="py-3 px-3.5 font-semibold whitespace-nowrap">Transition</th>
+                  <th class="py-3 px-3.5 font-semibold last:rounded-tr-xl">Remarks</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-50">
-                <tr v-for="act in activityLog" :key="act.id" class="text-slate-700">
-                  <td class="py-4 font-medium">{{ act.date }}</td>
-                  <td class="py-4">{{ act.status }}</td>
-                  <td class="py-4">{{ act.transition }}</td>
-                  <td class="py-4 text-slate-500">{{ act.remarks }}</td>
+              <tbody class="divide-y divide-slate-100">
+                <tr
+                  v-for="act in activityLog"
+                  :key="act.id"
+                  class="text-slate-700 hover:bg-slate-50/75 transition-colors"
+                >
+                  <td class="py-3.5 px-3.5 font-medium text-xs sm:text-[13px] text-slate-600 whitespace-nowrap tabular-nums">
+                    {{ act.date }}
+                  </td>
+                  <td class="py-3.5 px-3.5 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-500/15">
+                      {{ act.status }}
+                    </span>
+                  </td>
+                  <td class="py-3.5 px-3.5 text-xs sm:text-[13px] font-medium text-slate-800 whitespace-nowrap">
+                    {{ act.transition }}
+                  </td>
+                  <td class="py-3.5 px-3.5 text-xs sm:text-[13px] text-slate-500 leading-relaxed break-words max-w-xs">
+                    {{ act.remarks }}
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       </div>
 
       <!-- Right Column: Status & Map -->
-      <div class="space-y-6">
+      <aside class="lg:sticky lg:top-24 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5 sm:gap-6 content-start min-w-0">
 
         <!-- Status Card -->
-        <div class="bg-white p-6 rounded-[14px] shadow-sm border border-slate-100">
-          <div class="flex items-center justify-between mb-6">
-            <h3 class="font-bold text-slate-900">Current Overview</h3>
-            <span :class="['px-3 py-1 text-xs font-bold rounded-full uppercase', statusPillClass]">{{
-              complaint.status }}</span>
+        <section class="bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 overflow-hidden min-w-0">
+          <div :class="['h-1.5 w-full bg-gradient-to-r', isTerminal ? 'from-emerald-400 to-emerald-600' : 'from-[#1E40AF] via-[#2563EB] to-[#3B82F6]']" aria-hidden="true"></div>
+          <div class="p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <h3 class="text-base font-bold text-slate-900 tracking-tight">Current Overview</h3>
+              <span
+                :class="[
+                  'inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold rounded-full uppercase tracking-wide ring-1 ring-inset whitespace-nowrap shrink-0',
+                  statusPillClass
+                ]"
+              >
+                {{ complaint.status }}
+              </span>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <span class="text-xs sm:text-sm font-medium text-slate-500 shrink-0">Department</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-900 text-right break-words">{{ complaint.department }}</span>
+              </div>
+              <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <span class="text-xs sm:text-sm font-medium text-slate-500 shrink-0">Assigned To</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-900 text-right break-words">{{ complaint.officer?.name || 'Not yet assigned' }}</span>
+              </div>
+              <div class="flex items-start justify-between gap-3 pt-0.5">
+                <span class="text-xs sm:text-sm font-medium text-slate-500 shrink-0">Priority</span>
+                <span class="text-xs sm:text-sm font-semibold text-slate-900 text-right break-words">{{ complaint.priority }}</span>
+              </div>
+            </div>
           </div>
-          <div class="space-y-4">
-            <div class="flex justify-between border-b border-slate-50 pb-2">
-              <span class="text-sm text-slate-500">Department</span>
-              <span class="text-sm font-semibold">{{ complaint.department }}</span>
-            </div>
-            <div class="flex justify-between border-b border-slate-50 pb-2">
-              <span class="text-sm text-slate-500">Assigned To</span>
-              <span class="text-sm font-semibold">{{ complaint.officer?.name || 'Not yet assigned' }}</span>
-            </div>
-            <div class="flex justify-between border-b border-slate-50 pb-2">
-              <span class="text-sm text-slate-500">Priority</span>
-              <span class="text-sm font-semibold">{{ complaint.priority }}</span>
-            </div>
-          </div>
-        </div>
+        </section>
 
         <!-- Map Placeholder -->
-        <div class="bg-white p-6 rounded-[14px] shadow-sm border border-slate-100">
-          <h3 class="font-bold text-slate-900 mb-4">Location</h3>
-          <div
-            class="h-40 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center text-slate-400">
-            <MapPin class="w-6 h-6 mr-2" /> Map View
+        <section class="bg-white p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 ring-1 ring-inset ring-indigo-600/15 flex items-center justify-center shrink-0">
+              <MapPin class="w-4 h-4" aria-hidden="true" />
+            </div>
+            <h3 class="text-base font-bold text-slate-900 tracking-tight">Location</h3>
           </div>
-        </div>
+          <div class="relative h-40 sm:h-44 bg-gradient-to-br from-slate-100 via-blue-50/35 to-slate-100 rounded-xl border-2 border-dashed border-slate-300/90 flex flex-col items-center justify-center text-slate-500 gap-2 overflow-hidden px-4 text-center">
+            <div class="absolute inset-0 map-pattern opacity-45 pointer-events-none" aria-hidden="true"></div>
+            <div class="relative z-10 w-10 h-10 rounded-xl bg-white shadow-sm ring-1 ring-inset ring-slate-200/90 flex items-center justify-center text-[#2563EB]">
+              <MapPin class="w-5 h-5" aria-hidden="true" />
+            </div>
+            <span class="relative z-10 text-xs sm:text-sm font-medium text-slate-500">Map View</span>
+          </div>
+        </section>
 
         <!-- Summary -->
-        <div class="bg-white p-6 rounded-[14px] shadow-sm border border-slate-100">
-          <h3 class="font-bold text-slate-900 mb-2">{{ complaint.title }}</h3>
-          <p class="text-sm text-slate-600">{{ complaint.location }}</p>
-        </div>
-      </div>
+        <section class="sm:col-span-2 lg:col-span-1 bg-white p-5 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0 mt-0.5">
+              <FileText class="w-4 h-4" aria-hidden="true" />
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-snug break-words">{{ complaint.title }}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed break-words">{{ complaint.location }}</p>
+            </div>
+          </div>
+        </section>
+      </aside>
     </div>
   </div>
 </template>
@@ -178,7 +390,8 @@ import axios from 'axios'
 import jsPDF from 'jspdf'
 import ComplaintPicker from '../../components/dashboard/ComplaintPicker.vue'
 import {
-  Download, MapPin, SearchX, Check, SkipForward
+  Download, MapPin, SearchX, Check, SkipForward,
+  Activity, History, Clock, FileText, ArrowLeft, Loader2
 } from 'lucide-vue-next'
 
 defineProps({ id: { type: String, default: null } })
@@ -208,7 +421,7 @@ const progressSummary = computed(() => {
   if (complaint.value.status === 'Closed') return 'This complaint has been closed. Review the activity log for the closing note.'
   return `Currently ${String(complaint.value.status || '').toLowerCase()}. Activity updates appear here as they are recorded.`
 })
-const statusPillClass = computed(() => isTerminal.value ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-[#2563EB]')
+const statusPillClass = computed(() => isTerminal.value ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-blue-50 text-[#2563EB] ring-blue-600/20')
 const formatDate = (value) => value ? new Date(value).toLocaleDateString('en-US', {
   month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
 }) : null
@@ -367,10 +580,25 @@ const downloadReport = () => {
 
   doc.save(`${complaint.value.id}-tracking-report.pdf`)
 }
-
 </script>
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-.font-sans { font-family: 'Inter', sans-serif; }
+
+.font-sans {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.map-pattern {
+  background-image: radial-gradient(rgba(37, 99, 235, 0.22) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out forwards;
+}
 </style>
