@@ -1,6 +1,6 @@
 # CivicDesk – Civic Complaint Management Platform
 
-CivicDesk is a role-based platform for reporting, assigning, resolving, and tracking civic complaints such as potholes, garbage issues, broken streetlights, and water leakages. It was developed as an academic project for the IIT Madras BS Degree Programme, Software Engineering Project (MAY2026).
+CivicDesk is a role-based platform for reporting, assigning, resolving, and tracking civic complaints such as potholes, garbage issues, broken streetlights, and water leakages. The hosted platform currently contains dummy data for demonstration purposes. It was developed as an academic project for the IIT Madras BS Degree Programme, Software Engineering Project (MAY2026).
 
 ## Live Website
 
