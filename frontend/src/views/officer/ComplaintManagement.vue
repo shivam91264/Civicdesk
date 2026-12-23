@@ -201,7 +201,7 @@ import {
   Search, AlertTriangle, Eye, Users, X, Undo2, ClipboardList, Clock, CheckCircle, Zap
 } from 'lucide-vue-next'
 
-const API_BASE = 'http://127.0.0.1:5000/api/officer'
+const API_BASE = '/api/officer'
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
 
 // Core Layout State

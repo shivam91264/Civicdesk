@@ -450,15 +450,35 @@ def init_db(app, admin_config):
         ):
             for index in table.indexes:
                 index.create(bind=db.engine, checkfirst=True)
-        if not User.query.filter_by(role="Admin").first():
-            admin = User(
-                name=admin_config.get("name") or "Administrator",
-                email=admin_config.get("email") or "admin@gmail.com",
-                phone=admin_config.get("phone") or "9999999999",
-                role="Admin",
-                password=generate_password_hash(admin_config.get("password") or "Admin@123"),
+        admin_name = admin_config.get("name")
+        admin_email = admin_config.get("email")
+        admin_password = admin_config.get("password")
+        admin_values = (admin_name, admin_email, admin_password)
+        if any(admin_values) and not all(admin_values):
+            raise ValueError(
+                "Set ADMIN_NAME, ADMIN_EMAIL, and ADMIN_PASSWORD together to bootstrap the administrator."
             )
-            db.session.add(admin)
+        if not all(admin_values):
+            app.logger.warning(
+                "Admin bootstrap skipped; set ADMIN_NAME, ADMIN_EMAIL, and ADMIN_PASSWORD."
+            )
+        else:
+            admin = User.query.filter_by(email=admin_email).first()
+            if admin is not None and admin.role != "Admin":
+                raise ValueError("ADMIN_EMAIL belongs to a non-admin user.")
+            if admin is None:
+                admin = User(
+                    name=admin_name,
+                    email=admin_email,
+                    phone=admin_config.get("phone") or None,
+                    role="Admin",
+                    password=generate_password_hash(admin_password),
+                )
+                db.session.add(admin)
+            else:
+                admin.name = admin_name
+                admin.phone = admin_config.get("phone") or None
+                admin.password = generate_password_hash(admin_password)
             db.session.commit()
 
         if not Department.query.first():

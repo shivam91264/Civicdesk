@@ -371,7 +371,7 @@ const handleSubmit = async () => {
   globalError.value = ''
 
   try {
-    const response = await axios.post('http://127.0.0.1:5000/api/forgot-password', {
+    const response = await axios.post('/api/forgot-password', {
       email: email.value.trim().toLowerCase()
     })
 
@@ -415,7 +415,7 @@ const handleReset = async () => {
   isResetting.value = true
 
   try {
-    const response = await axios.post('http://127.0.0.1:5000/api/reset-password', {
+    const response = await axios.post('/api/reset-password', {
       email: email.value.trim().toLowerCase(),
       otp: otp.value.trim(),
       newPassword: newPassword.value

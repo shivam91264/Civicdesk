@@ -279,7 +279,7 @@ const handleLogin = async () => {
 
   try {
     // Replace the URL with your Flask API's local development URL
-    const response = await axios.post('http://127.0.0.1:5000/api/login', {
+    const response = await axios.post('/api/login', {
       email: form.email,
       password: form.password
     })

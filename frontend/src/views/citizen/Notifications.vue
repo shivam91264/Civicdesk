@@ -304,7 +304,7 @@ const fetchNotifications = async () => {
   isLoading.value = true
   try {
     const token = localStorage.getItem('token')
-    const { data } = await axios.get('http://127.0.0.1:5000/api/citizen/notifications', {
+    const { data } = await axios.get('/api/citizen/notifications', {
       headers: { Authorization: `Bearer ${token}` }
     })
     allNotifications.value = data.notifications.map(n => {
@@ -338,7 +338,7 @@ const openDrawer = async (note) => {
     try {
       const token = localStorage.getItem('token')
       await axios.patch(
-        `http://127.0.0.1:5000/api/citizen/notifications/${note.id}/read`,
+        `/api/citizen/notifications/${note.id}/read`,
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       )
@@ -353,7 +353,7 @@ const markAllRead = async () => {
   try {
     const token = localStorage.getItem('token')
     await axios.patch(
-      'http://127.0.0.1:5000/api/citizen/notifications/read-all',
+      '/api/citizen/notifications/read-all',
       {},
       { headers: { Authorization: `Bearer ${token}` } }
     )

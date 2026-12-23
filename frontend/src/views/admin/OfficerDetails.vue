@@ -651,7 +651,7 @@ import {
   ChevronRight, AlertTriangle, RotateCcw
 } from 'lucide-vue-next';
 
-const API_BASE = 'http://127.0.0.1:5000/api/admin';
+const API_BASE = '/api/admin';
 const route = useRoute();
 const router = useRouter();
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });

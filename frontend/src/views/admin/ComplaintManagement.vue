@@ -354,7 +354,7 @@
                   <img
                     v-for="(img, i) in selectedComplaint.images"
                     :key="i"
-                    :src="`http://127.0.0.1:5000${img}`"
+                    :src="`${API_ORIGIN}${img}`"
                     loading="lazy"
                     class="w-full aspect-[4/3] object-cover rounded-xl border border-slate-200/80 bg-slate-100"
                   />
@@ -451,6 +451,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
@@ -459,7 +460,7 @@ import {
   ChevronRight, AlertTriangle, RefreshCw, MapPin, UserCheck
 } from 'lucide-vue-next';
 
-const API_BASE = 'http://127.0.0.1:5000/api/admin';
+const API_BASE = '/api/admin';
 const router = useRouter();
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 

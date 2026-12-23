@@ -210,7 +210,7 @@
               class="relative group cursor-pointer overflow-hidden rounded-xl aspect-[4/3] border border-slate-200/80 bg-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-md hover:border-slate-300 transition-all duration-300"
             >
               <img
-                :src="`http://127.0.0.1:5000${img}`"
+                :src="`${API_ORIGIN}${img}`"
                 alt="Evidence"
                 loading="lazy"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -397,6 +397,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
@@ -451,10 +452,10 @@ const fetchComplaintDetails = async () => {
     // activity history — that lives on the separate /tracking endpoint, so
     // fetch both for this page's details + timeline preview.
     const [{ data }, { data: trackingData }] = await Promise.all([
-      axios.get(`http://127.0.0.1:5000/api/citizen/complaints/${id}`, {
+      axios.get(`/api/citizen/complaints/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       }),
-      axios.get(`http://127.0.0.1:5000/api/citizen/complaints/${id}/tracking`, {
+      axios.get(`/api/citizen/complaints/${id}/tracking`, {
         headers: { Authorization: `Bearer ${token}` }
       })
     ])

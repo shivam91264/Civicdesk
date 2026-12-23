@@ -550,7 +550,7 @@ const recentComplaints = ref([])
 const fetchRecentComplaints = async () => {
   try {
     const token = localStorage.getItem('token')
-    const { data } = await axios.get('http://127.0.0.1:5000/api/citizen/complaints', {
+    const { data } = await axios.get('/api/citizen/complaints', {
       headers: { Authorization: `Bearer ${token}` }
     })
     recentComplaints.value = data.complaints.slice(0, 3).map(c => ({
@@ -695,7 +695,7 @@ const handleSubmit = async () => {
     if (form.image) payload.append('image', form.image)
 
     const { data } = await axios.post(
-      'http://127.0.0.1:5000/api/citizen/complaints',
+      '/api/citizen/complaints',
       payload,
       { headers: { Authorization: `Bearer ${token}` } }
     )

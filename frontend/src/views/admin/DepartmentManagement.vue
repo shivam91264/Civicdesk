@@ -851,7 +851,7 @@ import {
   ChevronRight, RotateCcw, TrendingUp, Target
 } from 'lucide-vue-next';
 
-const API_BASE = 'http://127.0.0.1:5000/api/admin';
+const API_BASE = '/api/admin';
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 
 // Presentation lookup — backend sends {key: value}, we attach icon/color here.

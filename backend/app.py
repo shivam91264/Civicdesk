@@ -28,12 +28,26 @@ CORS(app, resources={r"/api/*": {"origins": allowed_origins}})
 
 DEBUG = os.environ.get("FLASK_DEBUG", "false").strip().lower() in ("1", "true", "yes", "on")
 
-app.config["SQLALCHEMY_DATABASE_URI"]  = os.environ.get("DATABASE_URL", "sqlite:///civicdesk.db")
+database_url = os.environ.get("DATABASE_URL", "").strip()
+if not database_url:
+    raise RuntimeError("DATABASE_URL is required. Set it in backend/.env or the deployment environment.")
+
+if database_url.startswith("postgres://"):
+    database_url = "postgresql+psycopg://" + database_url[len("postgres://"):]
+elif database_url.startswith("postgresql://"):
+    database_url = "postgresql+psycopg://" + database_url[len("postgresql://"):]
+elif not database_url.startswith("postgresql+psycopg://"):
+    if os.environ.get("CIVICDESK_TESTING") != "1" or not database_url.startswith("sqlite://"):
+        raise RuntimeError("DATABASE_URL must use PostgreSQL with the psycopg driver.")
+
+jwt_secret_key = os.environ.get("JWT_SECRET_KEY", "").strip()
+if not jwt_secret_key:
+    raise RuntimeError("JWT_SECRET_KEY is required. Set it in backend/.env or the deployment environment.")
+
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET_KEY", "super-secret-key")
-app.config["UPLOAD_FOLDER"] = os.environ.get(
-    "UPLOAD_FOLDER", os.path.join(BASE_DIR, 'Uploads')
-)
+app.config["JWT_SECRET_KEY"] = jwt_secret_key
+app.config["UPLOAD_FOLDER"] = os.environ.get("UPLOAD_FOLDER") or os.path.join(BASE_DIR, "Uploads")
 app.config["DEBUG"] = DEBUG
 app.config["RATELIMIT_STORAGE_URI"] = os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
 app.config["RATELIMIT_DEFAULT"] = "300 per hour"
@@ -46,7 +60,6 @@ admin_config = {
     "email": os.getenv("ADMIN_EMAIL"),
     "phone": os.getenv("ADMIN_PHONE"),
     "password": os.getenv("ADMIN_PASSWORD"),
-    "mail_password": os.getenv("ADMIN_MAIL_PASSWORD")
 }
 
 init_db(app, admin_config)

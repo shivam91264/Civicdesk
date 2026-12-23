@@ -219,7 +219,7 @@
             class="w-full sm:w-36 h-36 sm:h-28 rounded-xl overflow-hidden shrink-0 border border-slate-200/80 bg-slate-100"
           >
             <img
-              :src="`http://127.0.0.1:5000${complaint.images[0]}`"
+              :src="`${API_ORIGIN}${complaint.images[0]}`"
               alt="Complaint Thumbnail"
               class="w-full h-full object-cover"
             />
@@ -627,6 +627,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import axios from 'axios'
@@ -681,7 +682,7 @@ const pastFeedback = ref([])
 const fetchPastFeedback = async () => {
   try {
     const token = localStorage.getItem('token')
-    const { data } = await axios.get('http://127.0.0.1:5000/api/citizen/feedback', {
+    const { data } = await axios.get('/api/citizen/feedback', {
       headers: { Authorization: `Bearer ${token}` }
     })
     pastFeedback.value = data.feedback.map(fb => ({
@@ -702,7 +703,7 @@ const fetchSubmittedFeedback = async (id) => {
   submittedFeedback.value = null
   try {
     const token = localStorage.getItem('token')
-    const { data } = await axios.get(`http://127.0.0.1:5000/api/citizen/complaints/${id}/feedback`, {
+    const { data } = await axios.get(`/api/citizen/complaints/${id}/feedback`, {
       headers: { Authorization: `Bearer ${token}` }
     })
     submittedFeedback.value = data.feedback
@@ -725,7 +726,7 @@ const fetchComplaint = async () => {
   try {
     const token = localStorage.getItem('token')
     const id = route.params.id
-    const { data } = await axios.get(`http://127.0.0.1:5000/api/citizen/complaints/${id}`, {
+    const { data } = await axios.get(`/api/citizen/complaints/${id}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
     complaint.value = data.complaint
@@ -792,7 +793,7 @@ const submitFeedback = async () => {
     const token = localStorage.getItem('token')
     const id = route.params.id
     const { data } = await axios.post(
-      `http://127.0.0.1:5000/api/citizen/complaints/${id}/feedback`,
+      `/api/citizen/complaints/${id}/feedback`,
       {
         overallRating: form.overallRating,
         serviceRatings: serviceRatings.map(r => ({ id: r.id, rating: r.rating })),

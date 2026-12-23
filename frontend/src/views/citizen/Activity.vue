@@ -211,7 +211,7 @@ const fetchActivity = async () => {
   isLoading.value = true
   try {
     const token = localStorage.getItem('token')
-    const { data } = await axios.get('http://127.0.0.1:5000/api/citizen/activity?limit=100', {
+    const { data } = await axios.get('/api/citizen/activity?limit=100', {
       headers: { Authorization: `Bearer ${token}` }
     })
 

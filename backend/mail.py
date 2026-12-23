@@ -16,8 +16,8 @@ SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
 SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "true").strip().lower() not in ("false", "0", "no")
 
-SMTP_USERNAME = os.getenv("SMTP_USERNAME") or os.getenv("ADMIN_EMAIL")
-SMTP_PASSWORD = os.getenv("SMTP_PASSWORD") or os.getenv("ADMIN_MAIL_PASSWORD")
+SMTP_USERNAME = os.getenv("SMTP_USERNAME")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
 
 MAIL_FROM_NAME = os.getenv("MAIL_FROM_NAME", "CivicDesk")
 MAIL_FROM_ADDRESS = os.getenv("MAIL_FROM_ADDRESS") or SMTP_USERNAME
@@ -51,7 +51,7 @@ def send_email(to_email, subject, html_body, text_body=None):
         return False
 
     if not SMTP_USERNAME or not SMTP_PASSWORD:
-        _log_error("SMTP_USERNAME/SMTP_PASSWORD (or ADMIN_EMAIL/ADMIN_MAIL_PASSWORD) not set — cannot send mail.")
+        _log_error("SMTP_USERNAME and SMTP_PASSWORD are not set — cannot send mail.")
         return False
 
     message = MIMEMultipart("alternative")

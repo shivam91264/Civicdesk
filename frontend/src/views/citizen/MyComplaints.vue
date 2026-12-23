@@ -226,10 +226,10 @@ const fetchComplaints = async () => {
     if (searchQuery.value.trim()) params.search = searchQuery.value.trim()
 
     const [{ data }, { data: summaryData }] = await Promise.all([
-      axios.get('http://127.0.0.1:5000/api/citizen/complaints', {
+      axios.get('/api/citizen/complaints', {
         headers: { Authorization: `Bearer ${token}` }, params
       }),
-      axios.get('http://127.0.0.1:5000/api/citizen/complaints/summary', {
+      axios.get('/api/citizen/complaints/summary', {
         headers: { Authorization: `Bearer ${token}` }
       })
     ])

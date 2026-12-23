@@ -93,6 +93,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { Menu, Bell, Search, ChevronDown } from 'lucide-vue-next'
@@ -136,7 +137,7 @@ const initials = computed(() => {
   return name.trim().split(/\s+/).slice(0, 2).map(n => n[0]?.toUpperCase()).join('')
 })
 
-const photoUrl = computed(() => props.user?.profilePhoto ? `http://127.0.0.1:5000${props.user.profilePhoto}` : '')
+const photoUrl = computed(() => props.user?.profilePhoto ? `${API_ORIGIN}${props.user.profilePhoto}` : '')
 </script>
 
 <style scoped>

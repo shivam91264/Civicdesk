@@ -402,7 +402,7 @@ import {
   Inbox, Building2, Calendar, Check, X
 } from 'lucide-vue-next'
 
-const API_BASE = 'http://127.0.0.1:5000/api'
+const API_BASE = '/api'
 const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` })
 
 const loading = ref(true)

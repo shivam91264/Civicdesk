@@ -68,7 +68,7 @@
 
           <div v-if="!isLoading" class="bg-white rounded-[14px] shadow-sm border border-slate-100 p-5 flex flex-col md:flex-row gap-6">
             <div class="w-full md:w-32 h-24 rounded-lg overflow-hidden shrink-0 border border-slate-200 bg-slate-50">
-              <img v-if="complaint.images?.length" :src="`http://127.0.0.1:5000${complaint.images[0]}`" alt="Thumbnail" class="w-full h-full object-cover" />
+              <img v-if="complaint.images?.length" :src="`${API_ORIGIN}${complaint.images[0]}`" alt="Thumbnail" class="w-full h-full object-cover" />
             </div>
             <div class="flex-1">
               <div class="flex flex-wrap items-start justify-between gap-3 mb-2">
@@ -380,6 +380,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
 import { useRoute, useRouter } from 'vue-router'
@@ -391,7 +392,7 @@ import {
   Clipboard, Phone, Mail, X, CheckCircle
 } from 'lucide-vue-next'
 
-const API_BASE = 'http://127.0.0.1:5000/api/officer'
+const API_BASE = '/api/officer'
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
 const defaultAvatar = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop'
 
@@ -452,7 +453,7 @@ const filteredWorkers = computed(() => {
 })
 
 // Methods
-const workerAvatar = (w) => w?.profilePhoto ? `http://127.0.0.1:5000${w.profilePhoto}` : defaultAvatar
+const workerAvatar = (w) => w?.profilePhoto ? `${API_ORIGIN}${w.profilePhoto}` : defaultAvatar
 const workerAvailability = (w) => (w?.accountStatus === 'active' && w?.activeTasks === 0) ? 'Available' : 'Busy'
 const availabilityClass = (status) => status === 'Available' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
 const workloadColor = (activeTasks) => activeTasks >= 4 ? 'bg-red-500' : activeTasks >= 2 ? 'bg-amber-400' : 'bg-green-500'

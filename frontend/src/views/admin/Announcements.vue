@@ -968,7 +968,7 @@ import {
   LineChart, TrendingUp, X, ChevronRight, RotateCcw, RefreshCw, Pin, PinOff
 } from 'lucide-vue-next';
 
-const API_BASE = 'http://127.0.0.1:5000/api/admin';
+const API_BASE = '/api/admin';
 const router = useRouter();
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 

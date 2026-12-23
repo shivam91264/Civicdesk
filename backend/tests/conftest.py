@@ -8,6 +8,11 @@ from models import db ,User , Department , Complaint , Assignment
 # Add parent directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# Tests use an isolated SQLite database and a non-production signing key.
+os.environ["CIVICDESK_TESTING"] = "1"
+os.environ["DATABASE_URL"] = "sqlite:///:memory:"
+os.environ["JWT_SECRET_KEY"] = "test-only-secret"
+
 from app import app as flask_app
 from models import db
 

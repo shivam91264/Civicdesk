@@ -576,6 +576,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
@@ -602,7 +603,7 @@ const complaintStats = reactive({ total: 0, pending: 0, resolved: 0, closed: 0 }
 const fetchComplaintStats = async () => {
   try {
     const token = localStorage.getItem('token')
-    const { data } = await axios.get('http://127.0.0.1:5000/api/citizen/complaints/summary', {
+    const { data } = await axios.get('/api/citizen/complaints/summary', {
       headers: { Authorization: `Bearer ${token}` }
     })
     Object.assign(complaintStats, {
@@ -629,7 +630,7 @@ const profileForm = reactive({
 const fetchProfile = async () => {
   try {
     const token = localStorage.getItem('token')
-    const { data } = await axios.get('http://127.0.0.1:5000/api/citizen/profile', {
+    const { data } = await axios.get('/api/citizen/profile', {
       headers: { Authorization: `Bearer ${token}` }
     })
     const u = data.profile
@@ -666,7 +667,7 @@ onMounted(() => {
 const photoInput = ref(null)
 const isUploadingPhoto = ref(false)
 const photoError = ref('')
-const photoUrl = computed(() => currentUser.value?.profilePhoto ? `http://127.0.0.1:5000${currentUser.value.profilePhoto}` : '')
+const photoUrl = computed(() => currentUser.value?.profilePhoto ? `${API_ORIGIN}${currentUser.value.profilePhoto}` : '')
 const initials = computed(() => {
   const name = profileForm.fullName
   if (!name) return '?'
@@ -696,7 +697,7 @@ const onPhotoSelected = async (e) => {
     const token = localStorage.getItem('token')
     const formData = new FormData()
     formData.append('photo', file)
-    const { data } = await axios.post('http://127.0.0.1:5000/api/citizen/profile/photo', formData, {
+    const { data } = await axios.post('/api/citizen/profile/photo', formData, {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' }
     })
     currentUser.value = { ...currentUser.value, profilePhoto: data.profilePhoto }
@@ -715,7 +716,7 @@ const removePhoto = async () => {
   photoError.value = ''
   try {
     const token = localStorage.getItem('token')
-    await axios.delete('http://127.0.0.1:5000/api/citizen/profile/photo', {
+    await axios.delete('/api/citizen/profile/photo', {
       headers: { Authorization: `Bearer ${token}` }
     })
     currentUser.value = { ...currentUser.value, profilePhoto: null }
@@ -835,7 +836,7 @@ const saveProfile = async () => {
   profileSuccess.value = ''
   try {
     const token = localStorage.getItem('token')
-    await axios.put('http://127.0.0.1:5000/api/citizen/profile', {
+    await axios.put('/api/citizen/profile', {
       fullName: profileForm.fullName,
       email: profileForm.email,
       mobile: profileForm.mobile,
@@ -896,7 +897,7 @@ const updatePassword = async () => {
   passwordSuccess.value = ''
   try {
     const token = localStorage.getItem('token')
-    await axios.post('http://127.0.0.1:5000/api/change-password', {
+    await axios.post('/api/change-password', {
       currentPassword: passwordForm.current,
       newPassword: passwordForm.new,
     }, { headers: { Authorization: `Bearer ${token}` } })

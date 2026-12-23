@@ -662,7 +662,7 @@ const fetchDashboard = async () => {
   isLoading.value = true;
   try {
     const token = localStorage.getItem('token');
-    const { data } = await axios.get('http://127.0.0.1:5000/api/admin/dashboard', {
+    const { data } = await axios.get('/api/admin/dashboard', {
       headers: { Authorization: `Bearer ${token}` }
     });
 
@@ -718,7 +718,7 @@ const approveUser = async (userId) => {
   if (target) target.busy = true;
   try {
     const token = localStorage.getItem('token');
-    await axios.patch(`http://127.0.0.1:5000/api/admin/users/${userId}/approve`, {}, {
+    await axios.patch(`/api/admin/users/${userId}/approve`, {}, {
       headers: { Authorization: `Bearer ${token}` }
     });
     pendingApprovals.value = pendingApprovals.value.filter(a => a.id !== userId);
@@ -733,7 +733,7 @@ const rejectUser = async (userId) => {
   if (target) target.busy = true;
   try {
     const token = localStorage.getItem('token');
-    await axios.patch(`http://127.0.0.1:5000/api/admin/users/${userId}/reject`, {}, {
+    await axios.patch(`/api/admin/users/${userId}/reject`, {}, {
       headers: { Authorization: `Bearer ${token}` }
     });
     pendingApprovals.value = pendingApprovals.value.filter(a => a.id !== userId);

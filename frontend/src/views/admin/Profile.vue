@@ -890,6 +890,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import axios from 'axios';
@@ -904,7 +905,7 @@ import {
   Circle as EmptyDot, ChevronRight, Zap
 } from 'lucide-vue-next';
 
-const API_BASE = 'http://127.0.0.1:5000/api/admin';
+const API_BASE = '/api/admin';
 const router = useRouter();
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
 
@@ -957,7 +958,7 @@ const statValue = (label) => statsRaw.value.find(s => s.label === label)?.value 
 
 const avatarSrc = computed(() =>
   profile.value.avatar
-    ? (profile.value.avatar.startsWith('http') ? profile.value.avatar : `http://127.0.0.1:5000${profile.value.avatar}`)
+    ? (profile.value.avatar.startsWith('http') ? profile.value.avatar : `${API_ORIGIN}${profile.value.avatar}`)
     : `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.value.name || 'Admin')}&background=2563EB&color=fff`
 );
 
@@ -1139,7 +1140,7 @@ const submitPasswordChange = async () => {
   if (!pwForm.current || !pwForm.next) { pwError.value = 'Both fields are required.'; return; }
   isChangingPassword.value = true;
   try {
-    await axios.post('http://127.0.0.1:5000/api/change-password',
+    await axios.post('/api/change-password',
       { currentPassword: pwForm.current, newPassword: pwForm.next }, authHeaders());
     showToast('Password changed successfully.');
     closePasswordModal();

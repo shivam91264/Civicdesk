@@ -26,7 +26,7 @@
             <div class="xl:col-span-4 space-y-6">
               <div class="bg-white p-6 rounded-[14px] shadow-sm border border-slate-100 flex flex-col items-center text-center">
                 <div class="relative mb-4">
-                  <img :src="profile.profilePhoto ? `http://127.0.0.1:5000${profile.profilePhoto}` : defaultAvatar"
+                  <img :src="profile.profilePhoto ? `${API_ORIGIN}${profile.profilePhoto}` : defaultAvatar"
                     class="w-24 h-24 rounded-full object-cover border-4 border-slate-50 shadow-sm" />
                   <div class="absolute bottom-1 right-1 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></div>
                 </div>
@@ -130,6 +130,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
 import Sidebar from '@/components/dashboard/Sidebar.vue'
@@ -138,7 +139,7 @@ import {
   TrendingUp, Briefcase, Activity
 } from 'lucide-vue-next'
 
-const API_BASE = 'http://127.0.0.1:5000/api/officer'
+const API_BASE = '/api/officer'
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
 const defaultAvatar = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop'
 

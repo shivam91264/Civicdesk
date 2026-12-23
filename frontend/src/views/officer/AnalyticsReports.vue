@@ -231,6 +231,7 @@
 </template>
 
 <script setup>
+import { API_ORIGIN } from '@/config/api'
 import { ref, reactive, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import axios from 'axios'
 import Sidebar from '@/components/dashboard/Sidebar.vue'
@@ -241,10 +242,10 @@ import {
   BarChart3, Layers
 } from 'lucide-vue-next'
 
-const API_BASE = 'http://127.0.0.1:5000/api/officer'
+const API_BASE = '/api/officer'
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
 const defaultAvatar = 'https://images.unsplash.com/photo-1607746882042-944635dfe10e?w=200&h=200&fit=crop'
-const workerAvatar = (w) => w?.profilePhoto ? `http://127.0.0.1:5000${w.profilePhoto}` : defaultAvatar
+const workerAvatar = (w) => w?.profilePhoto ? `${API_ORIGIN}${w.profilePhoto}` : defaultAvatar
 
 const isSidebarOpen = ref(false)
 const isLoading = ref(true)

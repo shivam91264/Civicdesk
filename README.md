@@ -183,12 +183,7 @@ Every status change creates a `StatusLog` entry. Citizens receive notifications 
 
 There is no public administrator registration page or API. The administrator is provisioned automatically by `backend/models.py` when the database starts:
 
-- Default name: `Administrator`
-- Default email: `admin@gmail.com`
-- Default phone: `9999999999`
-- Default password: `Admin@123`
-
-Set `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, and `ADMIN_PASSWORD` before starting the backend to provision a custom account instead.
+Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `backend/.env` (or your deployment environment). The backend provisions or updates the administrator matching `ADMIN_EMAIL`; it does not use a built-in default account or password.
 
 ### Login
 
@@ -457,45 +452,47 @@ For exact request and response fields, use `backend/YAML/openapi.yaml`.
 
 ## Environment Configuration
 
-Create `backend/.env` with environment variables. No example file is required by the application.
+Copy `backend/.env.example` to `backend/.env` and set the values for your environment. The `.env` file is ignored by Git; do not commit it.
 
 ```dotenv
 # Application
 FLASK_DEBUG=false
 ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 
-# Database
-DATABASE_URL=sqlite:///civicdesk.db
+# PostgreSQL database (Neon connection string)
+DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST/DBNAME?sslmode=require
 
 # JWT
-JWT_SECRET_KEY=replace-with-a-long-random-secret
+JWT_SECRET_KEY=generate-a-long-random-secret
 
 # Upload location
 UPLOAD_FOLDER=D:\absolute\path\to\backend\Uploads
 
 # Initial administrator
 ADMIN_NAME=Administrator
-ADMIN_EMAIL=admin@example.com
-ADMIN_PHONE=9999999999
-ADMIN_PASSWORD=ChangeThisPassword123
-ADMIN_MAIL_PASSWORD=optional-fallback-smtp-password
+ADMIN_EMAIL=your-admin-email@example.com
+ADMIN_PHONE=
+ADMIN_PASSWORD=use-a-unique-strong-password
+
+# Seeded demo accounts (all use this password)
+SEED_DEFAULT_PASSWORD=use-a-separate-strong-password
 
 # SMTP
-MAIL_ENABLED=true
+MAIL_ENABLED=false
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USE_TLS=true
-SMTP_USERNAME=your-email@example.com
-SMTP_PASSWORD=your-smtp-app-password
+SMTP_USERNAME=
+SMTP_PASSWORD=
 MAIL_FROM_NAME=CivicDesk
-MAIL_FROM_ADDRESS=your-email@example.com
+MAIL_FROM_ADDRESS=
 FRONTEND_URL=http://localhost:5173
 
 # Optional rate-limit storage
 RATELIMIT_STORAGE_URI=memory://
 ```
 
-`SMTP_USERNAME` and `SMTP_PASSWORD` are preferred. `ADMIN_EMAIL` and `ADMIN_MAIL_PASSWORD` are supported fallbacks. `MAIL_ENABLED=false` disables sending but does not affect API behavior.
+Set `MAIL_ENABLED=true` and provide `SMTP_USERNAME`, `SMTP_PASSWORD`, and `MAIL_FROM_ADDRESS` to enable email. SMTP credentials are independent from administrator login credentials.
 
 Do not use a real account password for the SMTP password unless the provider explicitly requires it; use the provider's app-password or API credential mechanism.
 
@@ -569,11 +566,22 @@ npm run dev
 
 Open `http://localhost:5173`.
 
-The frontend currently calls `http://127.0.0.1:5000/api` directly. Keep these ports unless the frontend API constants and CORS origins are updated consistently.
+The frontend API origin defaults to `http://127.0.0.1:5000`. To override it locally, create `frontend/.env.local` from `frontend/.env.example` and set `VITE_API_BASE_URL`. In Vercel, set this variable to the Render backend origin (without `/api`).
+
+## Deployment
+
+The repository includes a Render Blueprint in `render.yaml` for the Flask API and a Vercel SPA rewrite in `frontend/vercel.json`.
+
+1. Create a Neon PostgreSQL database and copy its connection string.
+2. Deploy the repository to Render using the Blueprint. Enter the Neon connection string for `DATABASE_URL`; set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SEED_DEFAULT_PASSWORD`, and `ALLOWED_ORIGINS` when prompted. `ALLOWED_ORIGINS` must contain the exact Vercel site origin, such as `https://civicdesk.example`.
+3. In Vercel, import the repository, set the project root to `frontend`, and set `VITE_API_BASE_URL` to the Render service origin, such as `https://civicdesk-api.onrender.com`. Set it for each environment you deploy, then redeploy.
+4. Seed the database only if you want demo records: run `python seed_data.py` from `backend/` with the production environment variables configured. Do not use `--reset` on a database containing data you need.
+
+Uploads currently use the backend filesystem. Configure persistent storage for `UPLOAD_FOLDER` on Render before relying on uploaded images surviving service restarts or redeploys.
 
 ## Seed Data and Test Accounts
 
-The seed script creates reproducible, India-based demonstration data across the database models. Run it from `backend/`:
+The seed script creates reproducible, India-based demonstration data across the database models. Set `SEED_DEFAULT_PASSWORD` and the administrator variables in `backend/.env`, then run it from `backend/`:
 
 ```bash
 python seed_data.py
@@ -587,18 +595,9 @@ To wipe and reseed the database:
 python seed_data.py --reset
 ```
 
-The script leaves an existing complaint dataset unchanged unless `--reset` is used. Every seeded account uses:
+The script leaves an existing complaint dataset unchanged unless `--reset` is used. Seeded demo accounts use the password configured by `SEED_DEFAULT_PASSWORD`; no demo password is embedded in the code or printed by the script.
 
-- Password: `Password@123`
-- Administrator: `admin@civicdesk.com`
 - Citizen accounts use `example.com` addresses; officer and worker accounts use the reserved `civicdesk.example` domain.
-
-Application initialization also provides a separate administrator account:
-
-- Email: `admin@gmail.com`
-- Password: `Admin@123`
-
-unless `ADMIN_EMAIL` and `ADMIN_PASSWORD` override those defaults.
 
 ## Testing
 

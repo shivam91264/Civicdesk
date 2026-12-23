@@ -491,7 +491,7 @@ const fetchTracking = async () => {
     const token = localStorage.getItem('token')
     const id = route.params.id
     const { data } = await axios.get(
-      `http://127.0.0.1:5000/api/citizen/complaints/${id}/tracking`,
+      `/api/citizen/complaints/${id}/tracking`,
       { headers: { Authorization: `Bearer ${token}` } }
     )
     complaint.value = data.complaint

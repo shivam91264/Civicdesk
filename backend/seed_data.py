@@ -8,7 +8,9 @@ Run from the backend directory:
 
 import argparse
 import json
+import os
 import random
+import secrets
 import uuid
 from datetime import date, timedelta
 
@@ -46,7 +48,6 @@ except ImportError as error:
     )
 
 
-DEFAULT_PASSWORD = "Password@123"
 DEPARTMENT_SPECS = [
     ("Sanitation Department", "DEPT-SAN", "Solid waste collection and street cleanliness across municipal wards."),
     ("Roads & Infrastructure", "DEPT-ROAD", "Road repairs, footpaths, traffic signs, and public infrastructure."),
@@ -138,6 +139,7 @@ def make_user(
     email,
     role,
     status,
+    password_hash,
     now,
     rng,
     profile_index,
@@ -158,7 +160,7 @@ def make_user(
         name=name,
         email=email,
         phone=phone,
-        password=generate_password_hash(DEFAULT_PASSWORD),
+        password=password_hash,
         address="{} {}, {}".format(12 + profile_index, profile[5], "Mumbai"),
         city=profile[2],
         state=profile[3],
@@ -217,8 +219,28 @@ def seed(seed_value=42):
         print("Run `python seed_data.py --reset` to replace it with the demo dataset.")
         return
 
+    admin_name = os.getenv("ADMIN_NAME")
+    admin_email = os.getenv("ADMIN_EMAIL")
+    admin_password = os.getenv("ADMIN_PASSWORD")
+    seed_password = os.getenv("SEED_DEFAULT_PASSWORD")
+    required_settings = {
+        "ADMIN_NAME": admin_name,
+        "ADMIN_EMAIL": admin_email,
+        "ADMIN_PASSWORD": admin_password,
+        "SEED_DEFAULT_PASSWORD": seed_password,
+    }
+    missing_settings = [name for name, value in required_settings.items() if not value]
+    if missing_settings:
+        raise RuntimeError(
+            "Set these environment variables before seeding: {}.".format(
+                ", ".join(missing_settings)
+            )
+        )
+
     rng = random.Random(seed_value)
     now = now_ist()
+    admin_password_hash = generate_password_hash(admin_password)
+    seed_password_hash = generate_password_hash(seed_password)
     # Departments are looked up by their public names so the complaint-routing
     # values remain identical to the application's category map.
     departments = {}
@@ -241,10 +263,11 @@ def seed(seed_value=42):
     db.session.commit()
 
     admin = make_user(
-        name="Anil Desai",
-        email="admin@civicdesk.com",
+        name=admin_name,
+        email=admin_email,
         role="Admin",
         status="active",
+        password_hash=admin_password_hash,
         now=now,
         rng=rng,
         profile_index=0,
@@ -270,6 +293,7 @@ def seed(seed_value=42):
             email="{}.officer@civicdesk.example".format(officer_name.lower().replace(" ", ".")),
             role="Officer",
             status="active",
+            password_hash=seed_password_hash,
             now=now,
             rng=rng,
             profile_index=profile_index,
@@ -283,6 +307,7 @@ def seed(seed_value=42):
             email="{}.worker@civicdesk.example".format(worker_name.lower().replace(" ", ".")),
             role="Worker",
             status="active",
+            password_hash=seed_password_hash,
             now=now,
             rng=rng,
             profile_index=profile_index,
@@ -303,6 +328,7 @@ def seed(seed_value=42):
         email="kiran.bhat.officer@civicdesk.example",
         role="Officer",
         status="pending",
+        password_hash=seed_password_hash,
         now=now,
         rng=rng,
         profile_index=11,
@@ -315,6 +341,7 @@ def seed(seed_value=42):
         email="ramesh.yadav.worker@civicdesk.example",
         role="Worker",
         status="suspended",
+        password_hash=seed_password_hash,
         now=now,
         rng=rng,
         profile_index=12,
@@ -332,6 +359,7 @@ def seed(seed_value=42):
                 email="{}.citizen@example.com".format(name.lower().replace(" ", ".")),
                 role="Citizen",
                 status="active",
+                password_hash=seed_password_hash,
                 now=now,
                 rng=rng,
                 profile_index=13 + index,
@@ -632,7 +660,7 @@ def seed(seed_value=42):
         db.session.add(
             PasswordResetOTP(
                 email=email,
-                otp_hash=generate_password_hash("expired-demo-code"),
+                otp_hash=generate_password_hash(secrets.token_urlsafe(24)),
                 attempts=index,
                 expires_at=created_at - timedelta(minutes=5),
                 created_at=created_at,
@@ -752,8 +780,8 @@ def seed(seed_value=42):
     print("  Departments: {}".format(Department.query.count()))
     print("  Users: {}".format(User.query.count()))
     print("  Complaints: {}".format(Complaint.query.count()))
-    print("  Every demonstration account uses password: {}".format(DEFAULT_PASSWORD))
-    print("  Administrator: admin@civicdesk.com / {}".format(DEFAULT_PASSWORD))
+    print("  Administrator account was configured from ADMIN_NAME and ADMIN_EMAIL.")
+    print("  Demo accounts use the password configured by SEED_DEFAULT_PASSWORD.")
 
 
 if __name__ == "__main__":

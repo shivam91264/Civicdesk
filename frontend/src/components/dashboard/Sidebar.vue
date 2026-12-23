@@ -243,7 +243,7 @@ const handleLogout = async () => {
   if (token) {
     try {
       await axios.post(
-        'http://127.0.0.1:5000/api/logout',
+        '/api/logout',
         { refresh_token: refreshToken },
         { headers: { Authorization: `Bearer ${token}` } }
       )

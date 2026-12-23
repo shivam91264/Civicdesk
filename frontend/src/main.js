@@ -2,9 +2,12 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
 import axios from 'axios'
+import { API_BASE_URL, API_ORIGIN } from './config/api'
 import './style.css'
 
-const API_BASE = 'http://127.0.0.1:5000/api'
+axios.defaults.baseURL = API_ORIGIN
+
+const API_BASE = API_BASE_URL
 const AUTH_ENDPOINTS = ['/login', '/register', '/refresh', '/forgot-password', '/reset-password']
 
 function isAuthEndpoint(url = '') {
