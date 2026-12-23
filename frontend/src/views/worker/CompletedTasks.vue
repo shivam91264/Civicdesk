@@ -1,103 +1,283 @@
 <template>
-      <main class="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
-        <div class="max-w-[1600px] mx-auto space-y-6 animate-fade-in">
+  <div class="w-full max-w-[1600px] mx-auto space-y-5 sm:space-y-6 min-w-0 font-sans antialiased text-slate-800 animate-fade-in">
 
-          <!-- Header -->
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <nav class="flex text-sm text-slate-500 mb-2 font-medium">
-                <router-link to="/worker/dashboard" class="hover:text-[#2563EB] transition-colors">Dashboard</router-link>
-                <span class="mx-2">›</span>
-                <span class="text-slate-900 font-semibold">Completed Tasks</span>
-              </nav>
-              <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Completed Tasks</h1>
-              <p class="text-slate-500 mt-1">Review completed work and citizen feedback.</p>
-            </div>
+    <!-- Header & Breadcrumbs -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 min-w-0">
+      <div class="min-w-0">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs sm:text-[13px] font-medium text-slate-500 mb-2">
+          <router-link
+            to="/worker/dashboard"
+            class="hover:text-[#2563EB] transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+          >
+            Dashboard
+          </router-link>
+          <ChevronRight class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+          <span class="text-slate-900 font-semibold" aria-current="page">Completed Tasks</span>
+        </nav>
+
+        <div class="flex items-start gap-3 sm:gap-3.5 min-w-0">
+          <div
+            class="hidden sm:flex w-11 h-11 rounded-xl bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 items-center justify-center shrink-0 mt-0.5 shadow-sm"
+            aria-hidden="true"
+          >
+            <CheckCircle class="w-5 h-5" />
           </div>
-
-          <!-- Summary Cards -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-              <div class="flex items-center gap-2 mb-2">
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-blue-50 text-[#2563EB]"><CheckCircle class="w-4 h-4" /></div>
-              </div>
-              <p class="text-2xl font-extrabold text-slate-900">{{ tasks.length }}</p>
-              <p class="text-xs font-semibold text-slate-500 mt-0.5">Total Completed</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-              <div class="flex items-center gap-2 mb-2">
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-amber-50 text-amber-500"><Clock class="w-4 h-4" /></div>
-              </div>
-              <p class="text-2xl font-extrabold text-slate-900">{{ avgTimeTaken }}</p>
-              <p class="text-xs font-semibold text-slate-500 mt-0.5">Avg Completion Time</p>
-            </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-              <div class="flex items-center gap-2 mb-2">
-                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-yellow-50 text-yellow-500"><Star class="w-4 h-4" /></div>
-              </div>
-              <p class="text-2xl font-extrabold text-slate-900">{{ avgRating }}</p>
-              <p class="text-xs font-semibold text-slate-500 mt-0.5">Avg Citizen Rating</p>
-            </div>
+          <div class="min-w-0">
+            <h1 class="text-2xl sm:text-[28px] lg:text-[30px] font-extrabold text-slate-900 tracking-[-0.025em] leading-tight break-words">
+              Completed Tasks
+            </h1>
+            <p class="text-sm sm:text-[15px] text-slate-500 mt-1 leading-relaxed break-words">
+              Review completed work and citizen feedback.
+            </p>
           </div>
-
-          <!-- Toolbar -->
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col lg:flex-row gap-4 justify-between items-center">
-            <div class="relative w-full lg:w-72 shrink-0">
-              <Search class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                v-model="filters.search"
-                type="text"
-                placeholder="Search ID, title, or area..."
-                class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] outline-none transition-all"
-              />
-            </div>
-            <select v-model="filters.sort" class="w-full lg:w-48 p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:ring-[#2563EB] outline-none">
-              <option value="Newest">Newest First</option>
-              <option value="Rating">Highest Rated</option>
-            </select>
-          </div>
-
-          <div v-if="loading" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500">Loading completed tasks…</div>
-          <div v-else-if="loadError" class="bg-white rounded-2xl shadow-sm border border-red-100 p-10 text-center text-red-600">{{ loadError }}</div>
-          <div v-else-if="filteredTasks.length === 0" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-10 text-center text-slate-500">No completed tasks found.</div>
-
-          <div v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            <div v-for="task in filteredTasks" :key="task.id" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-md transition-shadow">
-              <div class="p-5">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 font-mono uppercase">{{ task.id }}</span>
-                  <span :class="`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${task.status === 'Closed' ? 'bg-slate-200 text-slate-700' : 'bg-green-100 text-green-700'}`">{{ task.status }}</span>
-                </div>
-                <h3 class="font-bold text-slate-900 mb-1">{{ task.title }}</h3>
-                <p class="text-xs text-slate-500 flex items-center gap-1 mb-3"><MapPin class="w-3.5 h-3.5 text-slate-400" /> {{ task.area }}</p>
-
-                <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
-                  <span>{{ task.category }}</span>
-                  <span>{{ formatDate(task.updated_at) }}</span>
-                </div>
-
-                <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                  <div v-if="task.rating" class="flex items-center gap-0.5">
-                    <Star v-for="i in 5" :key="i" class="w-3.5 h-3.5" :class="i <= task.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'" />
-                  </div>
-                  <span v-else class="text-xs text-slate-400">Feedback is yet to submit</span>
-                  <router-link :to="`/worker/task/${task.raw_id}`" class="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 text-xs font-bold rounded hover:bg-slate-100 transition-colors">Details</router-link>
-                </div>
-
-                <p v-if="task.rating && task.feedback_comment" class="text-xs text-slate-600 italic mt-2 line-clamp-2">"{{ task.feedback_comment }}"</p>
-                <p v-else-if="task.rating" class="text-xs text-slate-400 italic mt-2">No written comments.</p>
-              </div>
-            </div>
-          </div>
-
         </div>
-      </main>
+      </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <section aria-label="Completed Tasks Summary" class="stats-grid grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+      <article class="group relative col-span-2 sm:col-span-1 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center sm:flex-col sm:items-start justify-between gap-3 min-w-0 overflow-hidden hover:border-blue-300/75 hover:shadow-md hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 transition-all duration-200">
+        <div
+          class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#3B82F6] opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 shadow-[0_1px_2px_rgba(15,23,42,0.04)] group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-200"
+          aria-hidden="true"
+        >
+          <CheckCircle class="w-5 h-5" />
+        </div>
+        <div class="min-w-0 flex-1 sm:flex-none text-right sm:text-left">
+          <p class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-[-0.02em] leading-none tabular-nums">
+            {{ tasks.length }}
+          </p>
+          <p class="text-xs font-semibold text-slate-500 mt-1.5 truncate">Total Completed</p>
+        </div>
+      </article>
+
+      <article class="group relative bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between min-w-0 overflow-hidden hover:border-amber-300/80 hover:shadow-md hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 transition-all duration-200">
+        <div
+          class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-600/15 mb-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-200"
+          aria-hidden="true"
+        >
+          <Clock class="w-5 h-5" />
+        </div>
+        <div class="min-w-0">
+          <p class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-[-0.02em] leading-none tabular-nums truncate">
+            {{ avgTimeTaken }}
+          </p>
+          <p class="text-xs font-semibold text-slate-500 mt-1.5 leading-tight break-words">Avg Completion Time</p>
+        </div>
+      </article>
+
+      <article class="group relative bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between min-w-0 overflow-hidden hover:border-yellow-300/90 hover:shadow-md hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 transition-all duration-200">
+        <div
+          class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-yellow-400 via-amber-400 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-yellow-50 text-yellow-600 ring-1 ring-inset ring-yellow-500/20 mb-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-200"
+          aria-hidden="true"
+        >
+          <Star class="w-5 h-5" />
+        </div>
+        <div class="min-w-0">
+          <p class="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-[-0.02em] leading-none tabular-nums truncate">
+            {{ avgRating }}
+          </p>
+          <p class="text-xs font-semibold text-slate-500 mt-1.5 leading-tight break-words">Avg Citizen Rating</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Toolbar -->
+    <section
+      aria-label="Search and Sort"
+      class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_10px_28px_-20px_rgba(15,23,42,0.12)] flex flex-col sm:flex-row gap-3 justify-between sm:items-center"
+    >
+      <div class="relative w-full sm:flex-1 sm:max-w-sm min-w-0">
+        <Search class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+        <input
+          v-model="filters.search"
+          type="text"
+          placeholder="Search ID, title, or area..."
+          aria-label="Search completed tasks"
+          class="w-full h-10 pl-10 pr-4 bg-slate-50/90 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 hover:border-slate-300 focus:border-[#2563EB] rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-[#2563EB]/10 transition-all"
+        />
+      </div>
+
+      <div class="relative w-full sm:w-48 shrink-0">
+        <select
+          v-model="filters.sort"
+          aria-label="Sort completed tasks"
+          class="w-full h-10 pl-3.5 pr-9 bg-slate-50/90 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 hover:border-slate-300 focus:border-[#2563EB] text-slate-700 font-medium text-sm rounded-xl appearance-none cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#2563EB]/10 transition-all"
+        >
+          <option value="Newest">Newest First</option>
+          <option value="Rating">Highest Rated</option>
+        </select>
+        <ChevronDown class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <div
+      v-if="loading"
+      role="status"
+      aria-live="polite"
+      class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-6 py-16 flex flex-col items-center justify-center text-center"
+    >
+      <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center mb-3">
+        <Loader2 class="w-6 h-6 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+      </div>
+      <p class="text-sm font-medium text-slate-500">Loading completed tasks…</p>
+    </div>
+
+    <!-- Error State -->
+    <div
+      v-else-if="loadError"
+      role="alert"
+      class="bg-red-50/90 border border-red-200/80 rounded-2xl p-6 sm:p-8 text-center shadow-sm flex flex-col items-center gap-3"
+    >
+      <div class="w-12 h-12 rounded-2xl bg-white text-red-500 ring-1 ring-inset ring-red-200 flex items-center justify-center shadow-sm">
+        <AlertCircle class="w-6 h-6" aria-hidden="true" />
+      </div>
+      <p class="text-sm font-semibold text-red-700 max-w-md break-words">{{ loadError }}</p>
+      <button
+        type="button"
+        @click="loadCompletedTasks"
+        class="mt-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-200 text-xs sm:text-sm font-bold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50"
+      >
+        <RefreshCw class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>Retry</span>
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div
+      v-else-if="filteredTasks.length === 0"
+      class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-6 py-14 text-center"
+    >
+      <div class="w-14 h-14 rounded-2xl bg-slate-50 ring-1 ring-inset ring-slate-200/80 flex items-center justify-center mx-auto mb-3.5">
+        <CheckCircle class="w-6 h-6 text-slate-300" aria-hidden="true" />
+      </div>
+      <p class="text-sm font-semibold text-slate-500">No completed tasks found.</p>
+    </div>
+
+    <!-- Completed Tasks Grid -->
+    <section v-else aria-label="Completed Tasks List" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+      <article
+        v-for="task in filteredTasks"
+        :key="task.id"
+        class="group relative flex flex-col h-full min-w-0 bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden hover:border-blue-300/70 hover:shadow-[0_12px_28px_-14px_rgba(15,23,42,0.16)] hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 transition-all duration-200"
+      >
+        <!-- Top Accent Hairline on Hover -->
+        <div
+          class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
+          :class="task.status === 'Closed' ? 'from-slate-300 via-slate-400 to-slate-500' : 'from-emerald-400 via-emerald-500 to-teal-500'"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Card Body -->
+        <div class="p-4 sm:p-5 flex-1 flex flex-col min-w-0">
+          <!-- Badges Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100/90 text-slate-700 ring-1 ring-inset ring-slate-200/80 font-mono text-[10px] font-bold uppercase tracking-wider tabular-nums">
+              {{ task.id }}
+            </span>
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ring-1 ring-inset"
+              :class="task.status === 'Closed'
+                ? 'bg-slate-100 text-slate-700 ring-slate-500/20'
+                : 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'"
+            >
+              {{ task.status }}
+            </span>
+          </div>
+
+          <!-- Title -->
+          <h3 class="font-extrabold text-[15px] sm:text-base text-slate-900 leading-snug group-hover:text-[#2563EB] transition-colors break-words mb-3.5">
+            {{ task.title }}
+          </h3>
+
+          <!-- Metadata Panel -->
+          <div class="p-3 rounded-xl bg-slate-50/75 border border-slate-100 space-y-2 text-xs text-slate-600 mb-4">
+            <p class="flex items-start gap-1.5 min-w-0">
+              <MapPin class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <span class="leading-snug break-words">{{ task.area }}</span>
+            </p>
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-2 border-t border-slate-200/60">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <Building class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                <span class="truncate">{{ task.category }}</span>
+              </span>
+              <span class="flex items-center gap-1.5 shrink-0 tabular-nums text-slate-500 font-medium">
+                <Calendar class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                <span>{{ formatDate(task.updated_at) }}</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Citizen Feedback Section -->
+          <div class="mt-auto">
+            <template v-if="task.rating">
+              <div
+                class="flex items-center gap-0.5 mb-2"
+                role="img"
+                :aria-label="`Rated ${task.rating} out of 5 stars`"
+              >
+                <Star
+                  v-for="i in 5"
+                  :key="i"
+                  class="w-4 h-4 shrink-0"
+                  :class="i <= task.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'"
+                  aria-hidden="true"
+                />
+              </div>
+              <p
+                v-if="task.feedback_comment"
+                class="text-xs text-slate-600 italic leading-relaxed bg-amber-50/45 border border-amber-100/80 border-l-2 border-l-amber-400 rounded-r-xl px-3 py-2 line-clamp-2 break-words"
+              >
+                "{{ task.feedback_comment }}"
+              </p>
+              <p v-else class="text-xs text-slate-400 italic">No written comments.</p>
+            </template>
+            <p
+              v-else
+              class="text-xs text-slate-400 font-medium bg-slate-50/70 border border-dashed border-slate-200 rounded-xl px-3 py-2 text-center"
+            >
+              Feedback is yet to submit
+            </p>
+          </div>
+        </div>
+
+        <!-- Card Footer -->
+        <div class="bg-slate-50/80 border-t border-slate-100 px-4 sm:px-5 py-3 flex items-center justify-end">
+          <router-link
+            :to="`/worker/task/${task.raw_id}`"
+            class="w-full min-[360px]:w-auto min-h-[38px] px-4 py-1.5 bg-white border border-slate-200/90 text-slate-700 text-xs font-bold rounded-xl hover:bg-blue-50 hover:text-[#2563EB] hover:border-blue-200 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+          >
+            <span>Details</span>
+            <ChevronRight class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          </router-link>
+        </div>
+      </article>
+    </section>
+
+  </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import axios from 'axios'
-import { CheckCircle, Star, Clock, MapPin, Search } from 'lucide-vue-next'
+import {
+  CheckCircle, Star, Clock, MapPin, Search,
+  ChevronRight, ChevronDown, AlertCircle, Loader2,
+  RefreshCw, Building, Calendar
+} from 'lucide-vue-next'
 
 const API_BASE = '/api'
 const authHeaders = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` })
@@ -168,13 +348,41 @@ onMounted(loadCompletedTasks)
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-.font-sans { font-family: 'Inter', sans-serif; }
-.animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+.font-sans {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Stack all 3 summary cards cleanly on very small phones (320px) */
+@media (max-width: 349px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats-grid > :first-child {
+    grid-column: span 1 / span 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none;
+  }
+}
 
 .line-clamp-2 {
   display: -webkit-box;
