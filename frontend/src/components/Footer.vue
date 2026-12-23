@@ -101,7 +101,7 @@
                 href="tel:+917028539915"
                 class="text-slate-300 hover:text-white transition-colors pt-0.5 tabular-nums whitespace-nowrap"
               >
-                +91 98765 43210
+                +91 7028539915
               </a>
             </li>
             <li class="flex items-start gap-2.5 min-w-0">

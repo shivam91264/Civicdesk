@@ -1,688 +1,769 @@
 """
-Run:
-    python seed_data.py            # append dummy data (safe to re-run; skips if complaints already exist)
-    python seed_data.py --reset    # wipe all tables first, then reseed from scratch
+Seed CivicDesk with reproducible, India-based demonstration data.
+
+Run from the backend directory:
+    python seed_data.py
+    python seed_data.py --reset
 """
 
 import argparse
-import itertools
+import json
 import random
-from datetime import timedelta
+import uuid
+from datetime import date, timedelta
 
 from werkzeug.security import generate_password_hash
 
 from models import (
-    db, User, Department, Complaint, StatusLog, ComplaintImages,
-    Feedback, Notification, Assignment, ActivityLog,
-    TokenBlocklist, PasswordResetOTP, ContactMessage, Announcement,
-    LoginSession, now_ist,
+    db,
+    User,
+    Department,
+    Complaint,
+    StatusLog,
+    OfficerNote,
+    DepartmentApplication,
+    ComplaintImages,
+    Feedback,
+    Notification,
+    Assignment,
+    ActivityLog,
+    TokenBlocklist,
+    LoginSession,
+    NotificationPreference,
+    PasswordResetOTP,
+    ContactMessage,
+    Announcement,
+    now_ist,
 )
 
 try:
     from app import app
-except ImportError as e:
+except ImportError as error:
     raise SystemExit(
-        "Could not import `app` from app.py. If your Flask app instance is "
-        "named differently or built via a factory function (e.g. create_app()), "
-        "update the import at the top of seed_data.py accordingly.\n"
-        f"Original error: {e}"
+        "Could not import `app` from app.py. Run this script from the backend "
+        "directory and ensure the Flask app is available there.\n"
+        f"Original error: {error}"
     )
 
-random.seed(42)  # reproducible bulk data across runs
 
-DEFAULT_PASSWORD = "Password@123"  # same for every dummy account, for easy testing
-PWD_HASH = generate_password_hash(DEFAULT_PASSWORD)
-
-USER_STATUSES = ['active', 'pending', 'suspended']
-
-FIRST_NAMES = [
-    'Prasad', 'Sneha', 'Sakshi', 'Pooja', 'Vikram', 'Gayatri', 'Ravi', 'Anita',
-    'Suresh', 'Priya', 'Manoj', 'Deepak', 'Gopal', 'Akshat', 'Kiran', 'Sunita',
-    'Amit', 'Ritesh', 'Rohit', 'Divya', 'Sanjay', 'Rekha', 'Vivek', 'Himanshu',
-    'Nikhil', 'Anjali', 'Gaurav', 'Shravan', 'Karan', 'Rituka',
-]
-LAST_NAMES = [
-    'Gupta', 'Verma', 'Iyer', 'Nair', 'Sharma', 'Kumar', 'Das', 'Singh',
-    'Patil', 'Rao', 'Mehta', 'Kapoor', 'Reddy', 'Joshi', 'Malhotra',
-    'Bansal', 'Chauhan', 'Agarwal', 'Menon', 'Pillai',
-]
-CITIES_UP = [
-    ('Lucknow', 'Uttar Pradesh', '226001'), ('Lucknow', 'Uttar Pradesh', '226010'),
-    ('Kanpur', 'Uttar Pradesh', '208001'), ('Kanpur', 'Uttar Pradesh', '208012'),
-    ('Mumbai', 'Maharashtra', '400074'), ('Pune', 'Maharashtra', '411057'),
-    ('Kolhapur', 'Maharashtra', '416012'), ('Karad', 'Maharashtra', '415110'),
-    ('Satara', 'Maharashtra', '415001'), ('Sangli', 'Maharashtra', '416415'),
+DEFAULT_PASSWORD = "Password@123"
+DEPARTMENT_SPECS = [
+    ("Sanitation Department", "DEPT-SAN", "Solid waste collection and street cleanliness across municipal wards."),
+    ("Roads & Infrastructure", "DEPT-ROAD", "Road repairs, footpaths, traffic signs, and public infrastructure."),
+    ("Electrical Department", "DEPT-ELEC", "Street lighting and municipal electrical infrastructure."),
+    ("Water & Drainage Department", "DEPT-WATER", "Water supply, storm-water drains, and sewer maintenance."),
+    ("General Administration", "DEPT-GEN", "Public facilities, civic coordination, and requests outside specialist services."),
 ]
 
-_name_counter = itertools.count()
+CATEGORY_DEPARTMENTS = {
+    "Garbage Collection": "Sanitation Department",
+    "Overflowing Dustbin": "Sanitation Department",
+    "Illegal Waste Dumping": "Sanitation Department",
+    "Potholes": "Roads & Infrastructure",
+    "Road Damage": "Roads & Infrastructure",
+    "Public Property Damage": "Roads & Infrastructure",
+    "Broken Streetlight": "Electrical Department",
+    "Water Leakage": "Water & Drainage Department",
+    "Blocked Drainage": "Water & Drainage Department",
+    "Other": "General Administration",
+}
+
+ISSUES = {
+    "Garbage Collection": "Household waste has not been collected on the scheduled route",
+    "Overflowing Dustbin": "Community waste bin is overflowing beside the bus stop",
+    "Illegal Waste Dumping": "Construction debris has been dumped beside the public garden",
+    "Potholes": "Deep pothole is creating a hazard for two-wheelers",
+    "Road Damage": "Damaged road surface is obstructing the lane after recent rain",
+    "Public Property Damage": "Public park railing is broken near the children's play area",
+    "Broken Streetlight": "Streetlight has remained unlit along the residential lane",
+    "Water Leakage": "Municipal water pipe is leaking onto the road",
+    "Blocked Drainage": "Blocked storm-water drain is causing waterlogging",
+    "Other": "Public footpath is obstructed near the local market",
+}
+
+PROFILES = [
+    ("Aarav Kulkarni", "Male", "Mumbai", "Maharashtra", "400001", "Fort"),
+    ("Ananya Deshmukh", "Female", "Mumbai", "Maharashtra", "400053", "Andheri West"),
+    ("Rohan Patil", "Male", "Mumbai", "Maharashtra", "400067", "Kandivali West"),
+    ("Meera Iyer", "Female", "Mumbai", "Maharashtra", "400076", "Powai"),
+    ("Kabir Shaikh", "Male", "Mumbai", "Maharashtra", "400037", "Sewri"),
+    ("Isha Nair", "Female", "Mumbai", "Maharashtra", "400050", "Bandra West"),
+    ("Vivek Joshi", "Male", "Mumbai", "Maharashtra", "400078", "Bhandup West"),
+    ("Sana Khan", "Female", "Mumbai", "Maharashtra", "400022", "Sion"),
+    ("Devika Rao", "Female", "Mumbai", "Maharashtra", "400703", "Vashi, Navi Mumbai"),
+    ("Manish Gupta", "Male", "Mumbai", "Maharashtra", "400080", "Mulund West"),
+    ("Pooja Menon", "Female", "Mumbai", "Maharashtra", "400014", "Dadar East"),
+    ("Nikhil Bhosale", "Male", "Mumbai", "Maharashtra", "400064", "Malad West"),
+    ("Farah Contractor", "Female", "Mumbai", "Maharashtra", "400005", "Colaba"),
+    ("Kunal Chavan", "Male", "Mumbai", "Maharashtra", "400089", "Tilak Nagar"),
+    ("Tara Fernandes", "Female", "Mumbai", "Maharashtra", "400026", "Cumballa Hill"),
+    ("Siddharth Pillai", "Male", "Mumbai", "Maharashtra", "400097", "Aarey Colony"),
+]
+
+WARD_LOCATIONS = [
+    ("Ward 1", "Fort", "Shahid Bhagat Singh Road", "opposite the municipal garden"),
+    ("Ward 3", "Andheri West", "J P Road", "near the Andheri market"),
+    ("Ward 5", "Kandivali West", "M G Road", "beside the community hall"),
+    ("Ward 7", "Powai", "Hiranandani Road", "near the bus depot"),
+    ("Ward 8", "Sewri", "Rafi Ahmed Kidwai Road", "behind the public school"),
+    ("Ward 10", "Bandra West", "Hill Road", "close to the local clinic"),
+    ("Ward 12", "Bhandup West", "L B S Marg", "near the railway station"),
+    ("Ward 14", "Sion", "Road Number 24", "beside the public library"),
+]
+
+COMPLAINT_STATUSES = [
+    "Pending",
+    "Under Review",
+    "Assigned",
+    "In Progress",
+    "Resolved",
+    "Closed",
+]
+STATUS_CHAIN = ["Pending", "Under Review", "Assigned", "In Progress", "Resolved", "Closed"]
+PRIORITIES = ["Low", "Medium", "High", "Emergency"]
 
 
-def gen_name_and_email(domain, tag):
-    """Deterministic, always-unique name + email pair."""
-    idx = next(_name_counter)
-    first = FIRST_NAMES[idx % len(FIRST_NAMES)]
-    last = LAST_NAMES[(idx // len(FIRST_NAMES)) % len(LAST_NAMES)]
-    email = f"{first.lower()}.{last.lower()}.{tag}{idx}@{domain}"
-    phone = f"9{100000000 + idx * 137 % 900000000}"[:10]
-    return f"{first} {last}", email, phone
+def random_past(rng, now, min_days, max_days):
+    """Return a reproducible timestamp within the requested past interval."""
+    return now - timedelta(
+        days=rng.randint(min_days, max_days),
+        hours=rng.randint(0, 23),
+        minutes=rng.randint(0, 59),
+    )
 
 
-def backdated(days_ago_min, days_ago_max):
-    """A now_ist()-relative timestamp somewhere in the past, for realistic tenure/age."""
-    days = random.randint(days_ago_min, days_ago_max)
-    jitter = timedelta(seconds=random.randint(0, 86399))
-    return now_ist() - timedelta(days=days) + jitter
-
-
-def get_or_create_user(**kwargs):
-    existing = User.query.filter_by(email=kwargs['email']).first()
+def make_user(
+    *,
+    name,
+    email,
+    role,
+    status,
+    now,
+    rng,
+    profile_index,
+    department_id=None,
+    designation=None,
+    created_days_ago=120,
+):
+    existing = User.query.filter_by(email=email).first()
     if existing:
         return existing
-    u = User(**kwargs)
-    db.session.add(u)
-    return u
+
+    profile = PROFILES[profile_index % len(PROFILES)]
+    first_name = name.split()[0].lower()
+    phone = "98{:08d}".format(76501000 + profile_index * 137)
+    year = rng.randint(1968, 2002)
+    dob = date(year, rng.randint(1, 12), rng.randint(1, 28))
+    user = User(
+        name=name,
+        email=email,
+        phone=phone,
+        password=generate_password_hash(DEFAULT_PASSWORD),
+        address="{} {}, {}".format(12 + profile_index, profile[5], "Mumbai"),
+        city=profile[2],
+        state=profile[3],
+        pincode=profile[4],
+        gender=profile[1],
+        dob=dob,
+        nationality="Indian",
+        emergency_contact="{}'s family - 98{:08d}".format(
+            name.split()[-1], 76502000 + profile_index * 113
+        ),
+        recovery_email="{}.recovery@example.com".format(first_name),
+        role=role,
+        status=status,
+        designation=designation,
+        department_id=department_id,
+        created_at=random_past(rng, now, created_days_ago, created_days_ago + 90),
+    )
+    db.session.add(user)
+    db.session.flush()
+    return user
 
 
 def reset_db():
-    """Delete all rows, in reverse dependency order."""
-    for model in [
-        ActivityLog, Notification, Feedback, Assignment,
-        ComplaintImages, StatusLog, Complaint,
-        TokenBlocklist, PasswordResetOTP, ContactMessage,
-        Announcement, LoginSession,
-        User, Department,
-    ]:
-        db.session.query(model).delete()
+    """Delete rows in foreign-key order while leaving the mapped schema intact."""
+    for model in (
+        OfficerNote,
+        DepartmentApplication,
+        Notification,
+        Feedback,
+        Assignment,
+        ComplaintImages,
+        StatusLog,
+        ActivityLog,
+        TokenBlocklist,
+        LoginSession,
+        NotificationPreference,
+        PasswordResetOTP,
+        ContactMessage,
+        Announcement,
+        Complaint,
+    ):
+        db.session.query(model).delete(synchronize_session=False)
+
+    Department.query.update({Department.user_id: None}, synchronize_session=False)
+    User.query.update({User.department_id: None}, synchronize_session=False)
+    Department.query.delete(synchronize_session=False)
+    User.query.delete(synchronize_session=False)
+
     db.session.commit()
-    print("✔ Existing data wiped.")
+    print("Existing CivicDesk tables reset.")
 
 
-def seed():
-    # ── 1. Departments — one of each status, deliberately ───────────
-    dept_specs = [
-        ('Sanitation Department', 'DEPT-SAN', 'Active'),
-        ('Roads & Infrastructure', 'DEPT-ROAD', 'Active'),
-        ('Electrical Department', 'DEPT-ELEC', 'Under Maintenance'),
-        ('Water & Drainage Department', 'DEPT-WATER', 'Inactive'),
-        ('General Administration', 'DEPT-GEN', 'Active'),
-    ]
-    departments = {}
-    for name, code, status in dept_specs:
-        dept = Department.query.filter_by(department_name=name).first()
-        if not dept:
-            dept = Department(department_name=name, code=code,
-                               description=f'Handles issues related to {name.lower()}',
-                               status=status, created_at=backdated(500, 700))
-            db.session.add(dept)
-    db.session.commit()
-    for name, _, _ in dept_specs:
-        departments[name] = Department.query.filter_by(department_name=name).first()
-    print(f"✔ Departments ready ({len(departments)}), statuses: "
-          f"{', '.join(sorted({s for _, _, s in dept_specs}))}.")
-
-    # ── 2. Users — admin, then officers/workers x every status x every dept,
-    #      then a bulk batch of citizens (all active — see module docstring) ─
-    admin = get_or_create_user(
-        name='System Admin', email='admin@civicdesk.com', phone='9999900000',
-        password=PWD_HASH, role='Admin', status='active', created_at=backdated(600, 650),
-    )
-    db.session.commit()
-
-    officers = {status: {} for status in USER_STATUSES}   # status -> {dept_name: [User,...]}
-    workers = {status: {} for status in USER_STATUSES}
-    genders = ['male', 'female', 'other']
-    staff_idx = 0
-
-    for dept_name in departments:
-        for status in USER_STATUSES:
-            # pending accounts are brand-new (awaiting approval); active/suspended
-            # accounts have real tenure behind them.
-            tenure = backdated(1, 20) if status == 'pending' else backdated(30, 700)
-
-            name, email, phone = gen_name_and_email('civicdesk.com', 'off')
-            city, state, pincode = CITIES_UP[staff_idx % len(CITIES_UP)]
-            u = get_or_create_user(
-                name=name, email=email, phone=phone, password=PWD_HASH,
-                address=f'{20 + staff_idx}, Civil Lines', city=city, state=state,
-                pincode=pincode, gender=genders[staff_idx % len(genders)],
-                role='Officer', status=status, designation=f'{dept_name.split()[0]} Officer',
-                department_id=departments[dept_name].id, created_at=tenure,
-            )
-            officers[status].setdefault(dept_name, []).append(u)
-            staff_idx += 1
-
-            tenure = backdated(1, 20) if status == 'pending' else backdated(30, 700)
-            name, email, phone = gen_name_and_email('civicdesk.com', 'wrk')
-            city, state, pincode = CITIES_UP[staff_idx % len(CITIES_UP)]
-            w = get_or_create_user(
-                name=name, email=email, phone=phone, password=PWD_HASH,
-                address=f'{20 + staff_idx}, Civil Lines', city=city, state=state,
-                pincode=pincode, gender=genders[staff_idx % len(genders)],
-                role='Worker', status=status, designation=f'{dept_name.split()[0]} Worker',
-                department_id=departments[dept_name].id, created_at=tenure,
-            )
-            workers[status].setdefault(dept_name, []).append(w)
-            staff_idx += 1
-    db.session.commit()
-    total_officers = sum(len(v) for d in officers.values() for v in d.values())
-    total_workers = sum(len(v) for d in workers.values() for v in d.values())
-    print(f"✔ Officers ready ({total_officers}: {len(departments)} depts x {len(USER_STATUSES)} statuses).")
-    print(f"✔ Workers ready ({total_workers}: {len(departments)} depts x {len(USER_STATUSES)} statuses).")
-
-    # Citizens: all 'active' — the real registration flow never produces a
-    # pending or suspended citizen (see module docstring), so seeding one
-    # would be testing a state the app can't actually reach.
-    n_citizens = random.randint(25, 35)
-    citizens = []
-    genders = ['male', 'female', 'other']
-    for i in range(n_citizens):
-        name, email, phone = gen_name_and_email('example.com', 'cit')
-        city, state, pincode = CITIES_UP[i % len(CITIES_UP)]
-        c = get_or_create_user(
-            name=name, email=email, phone=phone, password=PWD_HASH,
-            address=f'{10 + i}, MG Road', city=city, state=state,
-            pincode=pincode, gender=genders[i % len(genders)],
-            role='Citizen', status='active', created_at=backdated(1, 500),
-        )
-        citizens.append(c)
-    db.session.commit()
-    print(f"✔ Citizens ready ({len(citizens)}, all active).")
-
-    # ── 3. Department heads — only an ACTIVE officer can head a dept ─
-    for dept_name, dept in departments.items():
-        if not dept.user_id and officers['active'].get(dept_name):
-            dept.user_id = officers['active'][dept_name][0].id
-    db.session.commit()
-    print("✔ Department heads assigned (from active officers only).")
-
-    # ── 4. Complaints ─────────────────────────────────────────────────
+def seed(seed_value=42):
     if Complaint.query.first():
-        print("✔ Complaints already exist, skipping complaint/log/feedback/notification/activity seeding.")
-        print(f"\nDone. Every dummy account's password is: {DEFAULT_PASSWORD}")
+        print("Complaints already exist; leaving the existing dataset unchanged.")
+        print("Run `python seed_data.py --reset` to replace it with the demo dataset.")
         return
 
-    # Exact keys from CATEGORY_DEPARTMENT_MAP in api_citizen.py — the category
-    # string decides auto-routing to a department, so it must match verbatim.
-    category_dept_map = {
-        'Garbage Collection':     'Sanitation Department',
-        'Overflowing Dustbin':    'Sanitation Department',
-        'Illegal Waste Dumping':  'Sanitation Department',
-        'Potholes':               'Roads & Infrastructure',
-        'Road Damage':            'Roads & Infrastructure',
-        'Public Property Damage': 'Roads & Infrastructure',
-        'Broken Streetlight':     'Electrical Department',
-        'Water Leakage':          'Water & Drainage Department',
-        'Blocked Drainage':       'Water & Drainage Department',
-        'Other':                  'General Administration',
-    }
-    category_issues = {
-        'Garbage Collection': [
-            'Garbage not collected for over a week',
-            'Segregated waste not being picked up on schedule',
-            'Dead animal left uncollected on roadside',
-        ],
-        'Overflowing Dustbin': [
-            'Overflowing dustbin attracting stray animals',
-            'Community bin not emptied in days, foul smell spreading',
-        ],
-        'Illegal Waste Dumping': [
-            'Illegal dumping near residential area',
-            'Burning of garbage causing smoke nuisance',
-        ],
-        'Potholes': [
-            'Large pothole causing traffic accidents',
-            'Road surface caved in after heavy rain',
-            'Deep crater blocking half the road width',
-        ],
-        'Road Damage': [
-            'Broken road divider with exposed debris',
-            'Uneven patchwork making the road unsafe',
-        ],
-        'Public Property Damage': [
-            'Damaged park bench and playground equipment',
-            'Vandalized public signage near the market',
-        ],
-        'Broken Streetlight': [
-            'Street light not working for two weeks',
-            'Flickering street light causing eye strain',
-            'Entire street plunged in darkness at night',
-        ],
-        'Water Leakage': [
-            'Water pipeline leakage flooding the road',
-            'Broken water meter leaking continuously',
-        ],
-        'Blocked Drainage': [
-            'Clogged drainage causing waterlogging after rain',
-            'Sewage overflow mixing with drinking water line',
-        ],
-        'Other': [
-            'Stray dog menace in the neighborhood',
-            'Encroachment blocking public pathway',
-            'Noise pollution from nearby construction',
-            'Public toilet in unhygienic condition',
-        ],
-    }
-    categories = list(category_dept_map.keys())
-
-    # Weighted so most complaints look like a normal in-flight caseload,
-    # with Emergency genuinely rare — matches how VALID_PRIORITIES is used.
-    priority_choices = ['Low', 'Medium', 'High', 'Emergency']
-    priority_weights = [0.25, 0.45, 0.25, 0.05]
-
-    # This is the exact status vocabulary api_citizen.py / api_admin.py filter
-    # and aggregate on (OPEN_STATUSES, Resolved/Closed groupings) — 'Rejected'
-    # is intentionally not used since nothing in the backend recognizes it.
-    status_choices = ['Pending', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Closed']
-    status_weights = [0.15, 0.10, 0.10, 0.20, 0.30, 0.15]
-
-    areas = ['Indira Nagar', 'Alambagh', 'Gomti Nagar', 'Chowk', 'Hazratganj',
-              'Aliganj', 'Mahanagar', 'Rajajipuram', 'Aminabad', 'Vikas Nagar']
-    streets = ['12th Cross Street', 'Station Road', 'Vipin Khand', 'Nakhas Road',
-               'MG Marg', 'Kanpur Road', 'Faizabad Road', 'Ashok Marg', 'Sector B Road']
-    landmarks = ['near the community park', 'opposite the bus stop', 'next to the water tank',
-                 'near the market entrance', 'behind the government school', 'near the temple',
-                 'close to the railway crossing', 'near the flyover']
-    visit_times = ['Morning', 'Afternoon', 'Evening', '']
-    urgency_notes = [
-        'Immediate attention required, elderly residents affected.',
-        'Safety hazard — needs urgent inspection.',
-        'Multiple residents have complained about this.',
-        'Getting worse every day, please prioritize.',
-    ]
-
-    today = now_ist().date()
-
-    MIN_COMPLAINTS_PER_CITIZEN = 6
-    MAX_COMPLAINTS_PER_CITIZEN = 12
-
-    OPEN_STATUSES = {'Pending', 'Under Review', 'Assigned', 'In Progress'}
-    DONE_STATUSES = {'Resolved', 'Closed'}
-
-    complaint_rows = []  # (Complaint, category, dept_name, status, officer_or_None, citizen)
-    for citizen in citizens:
-        n_complaints = random.randint(MIN_COMPLAINTS_PER_CITIZEN, MAX_COMPLAINTS_PER_CITIZEN)
-        for _ in range(n_complaints):
-            category = random.choice(categories)
-            dept_name = category_dept_map[category]
-            priority = random.choices(priority_choices, weights=priority_weights, k=1)[0]
-            status = random.choices(status_choices, weights=status_weights, k=1)[0]
-            area = random.choice(areas)
-            street = random.choice(streets)
-            landmark = random.choice(landmarks)
-            ward = f'Ward {random.randint(1, 15)}'
-            issue = random.choice(category_issues[category])
-
-            active_officers_here = officers['active'].get(dept_name) or []
-            officer = None
-            if status != 'Pending':
-                officer = random.choice(active_officers_here) if active_officers_here else None
-            elif active_officers_here and random.random() < 0.15:
-                officer = random.choice(active_officers_here)  # edge case: assigned but still Pending
-
-            is_escalated = (priority in ('High', 'Emergency') and status in OPEN_STATUSES
-                             and random.random() < 0.5)
-
-            created_at = backdated(1, 90)
-            updated_at = None
-            if status in DONE_STATUSES:
-                # resolved after a realistic 1-14 day handling window
-                updated_at = created_at + timedelta(days=random.randint(1, 14),
-                                                      hours=random.randint(0, 23))
-                if updated_at > now_ist():
-                    updated_at = now_ist()
-            elif status != 'Pending':
-                updated_at = created_at + timedelta(hours=random.randint(1, 72))
-
-            c = Complaint(
-                title=issue,
-                category=category,
-                description=f'{issue}, reported on {street}, {area}, {landmark}. '
-                             f'Citizen requests prompt resolution.',
-                priority=priority,
-                department=dept_name,
-                location=f'{street}, {area}, {ward}, {citizen.city}',
-                city=citizen.city, ward=ward, area=area, street=street,
-                landmark=landmark.capitalize(),
-                incident_date=today - timedelta(days=random.randint(0, 60)),
-                visit_time=random.choice(visit_times),
-                urgency_note=random.choice(urgency_notes) if priority in ('High', 'Emergency') else None,
-                created_by=citizen.id,
-                assigned_officer=officer.id if officer else None,
-                status=status,
-                is_escalated=is_escalated,
-                created_at=created_at,
-                updated_at=updated_at,
+    rng = random.Random(seed_value)
+    now = now_ist()
+    # Departments are looked up by their public names so the complaint-routing
+    # values remain identical to the application's category map.
+    departments = {}
+    for index, (name, code, description) in enumerate(DEPARTMENT_SPECS):
+        department = Department.query.filter_by(department_name=name).first()
+        if department is None:
+            department = Department(
+                department_name=name,
+                code=code,
+                description=description,
+                status="Under Maintenance" if index == 2 else "Active",
+                created_at=random_past(rng, now, 300, 900),
             )
-            db.session.add(c)
-            complaint_rows.append((c, category, dept_name, status, officer, citizen))
-    db.session.commit()
-    print(f"✔ Complaints created ({len(complaint_rows)}: from {len(citizens)} "
-          f"active citizens, {MIN_COMPLAINTS_PER_CITIZEN}-{MAX_COMPLAINTS_PER_CITIZEN} each, "
-          f"weighted random category/priority/status/location per complaint).")
-
-    # ── 5. StatusLog + 6. ComplaintImages ────────────────────────────
-    # Logical transition chain matching the real status vocabulary, truncated
-    # to wherever this particular complaint actually landed.
-    FULL_CHAIN = ['Pending', 'Under Review', 'Assigned', 'In Progress', 'Resolved']
-    sample_image = 'https://picsum.photos/seed/{}/600/400'
-    for c, category, dept_name, status, officer, citizen in complaint_rows:
-        if status == 'Closed':
-            steps = FULL_CHAIN + ['Closed']
+            db.session.add(department)
+            db.session.flush()
         else:
-            steps = FULL_CHAIN[:FULL_CHAIN.index(status) + 1] if status in FULL_CHAIN else [status]
-
-        prev = None
-        step_time = c.created_at
-        for i, step in enumerate(steps):
-            remark = {
-                'Pending': 'Complaint submitted by citizen.',
-                'Under Review': 'Complaint under review by department staff.',
-                'Assigned': f'Assigned to {officer.name if officer else "an officer"} for action.',
-                'In Progress': 'Work has started on this complaint.',
-                'Resolved': 'Issue resolved and verified on-site.',
-                'Closed': 'Complaint closed after citizen confirmation.',
-            }[step]
-            db.session.add(StatusLog(complaint_id=c.id, old_status=prev, new_status=step,
-                                      remark=remark, changed_at=step_time))
-            prev = step
-            if len(steps) > 1:
-                step_time = step_time + (c.updated_at - c.created_at) / max(len(steps) - 1, 1) \
-                    if c.updated_at else step_time
-
-        db.session.add(ComplaintImages(complaint_id=c.id, image_url=sample_image.format(c.id),
-                                        uploaded_at=c.created_at))
-        if random.random() < 0.3:  # some complaints get a second photo
-            db.session.add(ComplaintImages(complaint_id=c.id, image_url=sample_image.format(f'{c.id}-b'),
-                                            uploaded_at=c.created_at))
+            department.code = department.code or code
+            department.description = department.description or description
+        departments[name] = department
     db.session.commit()
-    print("✔ Status logs and complaint images added.")
 
-    # ── 7. Assignment — worker assigned by officer once work has started ─
-    # Only ACTIVE workers get real assignments — an admin wouldn't hand work
-    # to a pending or suspended account.
-    assignment_count = 0
-    for c, category, dept_name, status, officer, citizen in complaint_rows:
-        if status in ('Assigned', 'In Progress', 'Resolved', 'Closed') and officer:
-            pool = workers['active'].get(dept_name)
-            if pool:
-                worker = pool[c.id % len(pool)]
-                db.session.add(Assignment(complaint_id=c.id, worker_id=worker.id,
-                                           assigned_by=officer.id, assigned_at=c.created_at))
-                assignment_count += 1
-    db.session.commit()
-    print(f"✔ Assignments created ({assignment_count}).")
+    admin = make_user(
+        name="Anil Desai",
+        email="admin@civicdesk.com",
+        role="Admin",
+        status="active",
+        now=now,
+        rng=rng,
+        profile_index=0,
+        designation="Municipal Administrator",
+        created_days_ago=700,
+    )
 
-    # ── 8. Feedback — only Resolved/Closed complaints (unique per complaint) ─
-    feedback_count = 0
-    for c, category, dept_name, status, officer, citizen in complaint_rows:
-        if status in ('Resolved', 'Closed'):
-            rating = [3, 4, 4, 5, 5][c.id % 5]
-            db.session.add(Feedback(
-                complaint_id=c.id, rating=rating,
-                service_ratings=f'{{"quality":{rating},"response":{max(rating - 1, 1)}}}',
-                categories='["Quick response", "Problem solved"]' if rating >= 4 else '["Delayed response"]',
-                comments='Issue was fixed, thank you.' if rating >= 4 else 'Took longer than expected but resolved.',
-                improvement=None if rating >= 4 else 'Faster turnaround would help.',
-                would_recommend='Yes' if rating >= 4 else 'Maybe',
-                is_anonymous=(c.id % 4 == 0),
-                submitted_at=c.updated_at or c.created_at,
-            ))
-            feedback_count += 1
-    db.session.commit()
-    print(f"✔ Feedback added ({feedback_count}, for resolved/closed complaints).")
-
-    # ── 9. Notifications — documented type set: submitted|verified|assigned|resolved|system ─
-    notif_count = 0
-    for c, category, dept_name, status, officer, citizen in complaint_rows:
-        db.session.add(Notification(
-            user_id=citizen.id, complaint_id=c.id, title=f'Complaint CMP-{c.id:05d} submitted',
-            message=f"Your complaint '{c.title}' has been received.", type='submitted',
-            created_at=c.created_at,
-        ))
-        notif_count += 1
-        if status != 'Pending':
-            db.session.add(Notification(
-                user_id=citizen.id, complaint_id=c.id, title=f'Complaint CMP-{c.id:05d} verified',
-                message=f"Your complaint '{c.title}' has been verified by our team.", type='verified',
-                created_at=c.created_at,
-            ))
-            notif_count += 1
-        if status in ('Assigned', 'In Progress', 'Resolved', 'Closed') and officer:
-            db.session.add(Notification(
-                user_id=citizen.id, complaint_id=c.id, title=f'Complaint CMP-{c.id:05d} assigned',
-                message=f"Your complaint '{c.title}' has been assigned to {officer.name}.", type='assigned',
-                created_at=c.updated_at or c.created_at,
-            ))
-            notif_count += 1
-        if status in ('Resolved', 'Closed'):
-            db.session.add(Notification(
-                user_id=citizen.id, complaint_id=c.id, title=f'Complaint CMP-{c.id:05d} resolved',
-                message=f"Your complaint '{c.title}' has been marked {status.lower()}.", type='resolved',
-                created_at=c.updated_at or c.created_at,
-            ))
-            notif_count += 1
-    db.session.commit()
-    print(f"✔ Notifications added ({notif_count}), types: submitted, verified, assigned, resolved.")
-
-    # ── 10. ActivityLog — only values from ACTIVITY_TYPES in api_auth_utils.py ─
-    activity_count = 0
-    for c, category, dept_name, status, officer, citizen in complaint_rows:
-        db.session.add(ActivityLog(
-            user_id=citizen.id, complaint_id=c.id, activity_type='complaint_submitted',
-            description=f"Submitted complaint '{c.title}'.", ip_address='127.0.0.1',
-            created_at=c.created_at,
-        ))
-        activity_count += 1
-
-    for c, category, dept_name, status, officer, citizen in complaint_rows:
-        if status in ('Resolved', 'Closed'):
-            db.session.add(ActivityLog(
-                user_id=citizen.id, complaint_id=c.id, activity_type='feedback_submitted',
-                description=f"Submitted feedback for complaint CMP-{c.id:05d}.", ip_address='127.0.0.1',
-                created_at=c.updated_at or c.created_at,
-            ))
-            activity_count += 1
-
-    # Department creation activity (admin-attributed)
-    for name, dept in departments.items():
-        db.session.add(ActivityLog(
-            user_id=admin.id, activity_type='department_created',
-            description=f"Created department '{name}'.", ip_address='127.0.0.1',
-            created_at=dept.created_at,
-        ))
-        activity_count += 1
-
-    # Officer lifecycle activity: one sample per dept/status, admin-attributed
-    for dept_name, dept_officers in officers['active'].items():
-        for off in dept_officers[:1]:
-            db.session.add(ActivityLog(
-                user_id=admin.id, activity_type='officer_approved',
-                description=f"Approved officer account for {off.name} ({off.email}).",
-                ip_address='127.0.0.1', created_at=off.created_at,
-            ))
-            activity_count += 1
-    for dept_name, dept_officers in officers['suspended'].items():
-        for off in dept_officers[:1]:
-            db.session.add(ActivityLog(
-                user_id=admin.id, activity_type='officer_suspended',
-                description=f"Suspended officer account for {off.name} ({off.email}).",
-                ip_address='127.0.0.1', created_at=off.created_at + timedelta(days=5),
-            ))
-            activity_count += 1
-
-    # A recent login for every active officer/worker, so "Last Login" has something to show.
-    sample_ips = ['192.168.1.4', '192.168.1.12', '10.0.0.23', '172.16.4.9']
-    for dept_officers in officers['active'].values():
-        for off in dept_officers:
-            db.session.add(ActivityLog(
-                user_id=off.id, activity_type='login', description='Logged in.',
-                ip_address=sample_ips[off.id % len(sample_ips)], created_at=backdated(0, 3),
-            ))
-            activity_count += 1
-    for dept_workers in workers['active'].values():
-        for w in dept_workers:
-            db.session.add(ActivityLog(
-                user_id=w.id, activity_type='login', description='Logged in.',
-                ip_address=sample_ips[w.id % len(sample_ips)], created_at=backdated(0, 3),
-            ))
-            activity_count += 1
-    db.session.commit()
-    print(f"✔ Activity logs added ({activity_count}).")
-
-    # ── 11. Announcements — every status/priority/audience/category combo,
-    #      authored by admin, so Announcements.vue and the analytics
-    #      endpoint (published_count / total_views) have real data ─────
-    announcement_specs = [
-        ('Scheduled Water Supply Maintenance', 'Maintenance', 'Important', 'All Users', 'Published', True,
-         'Water supply will be interrupted for scheduled pipeline maintenance.',
-         'The Water & Drainage Department will carry out scheduled maintenance on the main '
-         'supply line. Residents in the affected wards should store water in advance. '
-         'Normal supply is expected to resume by the end of the maintenance window.'),
-        ('Emergency Weather Alert: Heavy Rainfall Expected', 'Alert', 'Emergency', 'All Users', 'Published', True,
-         'Heavy rainfall predicted over the next 48 hours — please avoid low-lying areas.',
-         'The meteorological department has issued a heavy rainfall warning. Residents near '
-         'drainage-prone areas and low-lying wards are advised to take precautions. Report '
-         'waterlogging or blocked drains immediately through the complaint portal.'),
-        ('New Online Complaint Tracking Feature', 'General', 'Normal', 'Citizens', 'Published', False,
-         'You can now track your complaint status in real time from your dashboard.',
-         'CivicDesk has rolled out real-time complaint tracking. Citizens can now view every '
-         'status change, from submission to resolution, directly from the "My Complaints" page.'),
-        ('Public Holiday: Department Offices Closed', 'Holiday', 'Normal', 'All Users', 'Published', False,
-         'All department offices will remain closed for the public holiday.',
-         'In observance of the public holiday, all CivicDesk department offices will be closed. '
-         'Emergency complaints will still be monitored and escalated as needed.'),
-        ('Revised Complaint Escalation Policy', 'Policy', 'Important', 'Officers', 'Published', False,
-         'Complaints open for more than 7 days without action will now auto-escalate.',
-         'To improve response times, any complaint left in "Pending" or "Under Review" for more '
-         'than 7 days will now be automatically flagged for escalation to department heads.'),
-        ('Worker Safety Guidelines Update', 'Policy', 'Important', 'Workers', 'Published', False,
-         'Updated PPE and on-site safety guidelines are now in effect for all field staff.',
-         'All field workers are required to review the updated safety guidelines before their '
-         'next assignment. Hard copies are also available at each department office.'),
-        ('Upcoming System Maintenance Window', 'Maintenance', 'Normal', 'All Users', 'Scheduled', False,
-         'CivicDesk will be briefly unavailable for a routine system upgrade.',
-         'The platform will undergo a routine upgrade to improve performance and add new '
-         'features. Expect brief downtime; no action is required from users.'),
-        ('Draft: Q3 Department Performance Summary', 'General', 'Normal', 'Officers', 'Draft', False,
-         'Internal summary of department performance for the upcoming quarter review.',
-         'Draft notes for the quarterly performance review meeting — pending final numbers '
-         'from System Analytics before this goes out to department heads.'),
-        ('Draft: Citizen Satisfaction Survey', 'General', 'Normal', 'Citizens', 'Draft', False,
-         'Upcoming survey to gather feedback on the complaint resolution experience.',
-         'Draft announcement for an upcoming citizen satisfaction survey — copy and audience '
-         'targeting still being finalized.'),
-        ('Diwali Festival Advisory', 'Alert', 'Normal', 'All Users', 'Archived', False,
-         'Fire safety advisory issued for the festival season.',
-         'During the festival season, residents were advised to exercise caution with '
-         'firecrackers and report any fire hazards immediately. This advisory has now expired.'),
-        ('Previous System Maintenance Notice', 'Maintenance', 'Normal', 'All Users', 'Archived', False,
-         'Completed maintenance window from last quarter.',
-         'This is an archived notice for a completed maintenance window. No further action was '
-         'required from users.'),
+    officers = {}
+    workers = {}
+    staff_profiles = [
+        ("Rajesh Sawant", "Neha Chavan", "Rajesh Sawant"),
+        ("Priyanka More", "Sanjay Jadhav", "Priyanka More"),
+        ("Amit Naik", "Kavita Shinde", "Amit Naik"),
+        ("Farhan Qureshi", "Suresh Pawar", "Farhan Qureshi"),
+        ("Lata Kamble", "Vishal Salvi", "Lata Kamble"),
     ]
-    announcements_created = 0
-    for title, category, priority, audience, status, is_pinned, summary, content in announcement_specs:
-        if Announcement.query.filter_by(title=title).first():
-            continue
-        created_at = backdated(5, 60)
-        publish_at = created_at if status in ('Published', 'Archived') else (
-            now_ist() + timedelta(days=random.randint(1, 5)) if status == 'Scheduled' else None
+    profile_index = 1
+    for index, (department_name, _, _) in enumerate(DEPARTMENT_SPECS):
+        officer_name, worker_name, _ = staff_profiles[index]
+        department_id = departments[department_name].id
+        officer = make_user(
+            name=officer_name,
+            email="{}.officer@civicdesk.example".format(officer_name.lower().replace(" ", ".")),
+            role="Officer",
+            status="active",
+            now=now,
+            rng=rng,
+            profile_index=profile_index,
+            department_id=department_id,
+            designation="{} Ward Officer".format(department_name.split()[0]),
+            created_days_ago=420,
         )
-        expiry_at = created_at + timedelta(days=random.randint(10, 30)) if status == 'Archived' else None
-        views = random.randint(50, 900) if status == 'Published' else (5 if status == 'Archived' else 0)
-        db.session.add(Announcement(
-            title=title, summary=summary, content=content, category=category,
-            priority=priority, audience=audience, status=status, is_pinned=is_pinned,
-            views=views, publish_at=publish_at, expiry_at=expiry_at,
-            author_id=admin.id, created_at=created_at,
-        ))
-        announcements_created += 1
-        if status == 'Published':
-            db.session.add(ActivityLog(
-                user_id=admin.id, activity_type='announcement_published',
-                description=f"Published announcement '{title}'.", ip_address='127.0.0.1',
-                created_at=created_at,
-            ))
-    db.session.commit()
-    print(f"✔ Announcements added ({announcements_created}), statuses: "
-          f"{sorted({spec[4] for spec in announcement_specs})}.")
+        profile_index += 1
+        worker = make_user(
+            name=worker_name,
+            email="{}.worker@civicdesk.example".format(worker_name.lower().replace(" ", ".")),
+            role="Worker",
+            status="active",
+            now=now,
+            rng=rng,
+            profile_index=profile_index,
+            department_id=department_id,
+            designation="{} Field Worker".format(department_name.split()[0]),
+            created_days_ago=300,
+        )
+        profile_index += 1
+        officers[department_name] = officer
+        workers[department_name] = worker
+        if departments[department_name].user_id is None:
+            departments[department_name].user_id = officer.id
 
-    # ── 12. LoginSession — a handful of sessions per active officer/worker
-    #      (so Profile's "Manage Devices" panel and admin ActivityLogs'
-    #      active-user tracking have real rows to show), plus a few failed
-    #      login attempts for security-event coverage ─────────────────
-    device_combos = [
-        ('Desktop', 'Windows', 'Chrome'), ('Desktop', 'macOS', 'Safari'),
-        ('Mobile', 'Android', 'Chrome'), ('Mobile', 'iOS', 'Safari'),
-        ('Tablet', 'iOS', 'Safari'), ('Desktop', 'Linux', 'Firefox'),
+    # Include the real account lifecycle states used by the registration and
+    # approval screens, without assigning pending/suspended staff to work.
+    make_user(
+        name="Kiran Bhat",
+        email="kiran.bhat.officer@civicdesk.example",
+        role="Officer",
+        status="pending",
+        now=now,
+        rng=rng,
+        profile_index=11,
+        department_id=departments["Sanitation Department"].id,
+        designation="Assistant Sanitation Officer",
+        created_days_ago=2,
+    )
+    make_user(
+        name="Ramesh Yadav",
+        email="ramesh.yadav.worker@civicdesk.example",
+        role="Worker",
+        status="suspended",
+        now=now,
+        rng=rng,
+        profile_index=12,
+        department_id=departments["Roads & Infrastructure"].id,
+        designation="Road Maintenance Worker",
+        created_days_ago=250,
+    )
+
+    citizens = []
+    for index, profile in enumerate(PROFILES[:8]):
+        name = profile[0]
+        citizens.append(
+            make_user(
+                name=name,
+                email="{}.citizen@example.com".format(name.lower().replace(" ", ".")),
+                role="Citizen",
+                status="active",
+                now=now,
+                rng=rng,
+                profile_index=13 + index,
+                designation=None,
+                created_days_ago=30 + index * 12,
+            )
+        )
+    db.session.commit()
+
+    # Each category follows the same routing map used by api_citizen.py.
+    categories = list(CATEGORY_DEPARTMENTS)
+    complaints = []
+    areas = [location[1] for location in WARD_LOCATIONS]
+    visit_times = ["Morning", "Afternoon", "Evening", ""]
+    for index in range(32):
+        category = categories[index % len(categories)]
+        department_name = CATEGORY_DEPARTMENTS[category]
+        status = COMPLAINT_STATUSES[index % len(COMPLAINT_STATUSES)]
+        priority = PRIORITIES[(index * 3 + 1) % len(PRIORITIES)]
+        citizen = citizens[index % len(citizens)]
+        ward, area, street, landmark = WARD_LOCATIONS[index % len(WARD_LOCATIONS)]
+        issue = ISSUES[category]
+        created_at = random_past(rng, now, 3, 75)
+        age_days = max(1, (now.date() - created_at.date()).days)
+        incident_date = created_at.date() - timedelta(days=rng.randint(0, min(5, age_days)))
+        officer = None if status == "Pending" else officers[department_name]
+        progressed = status != "Pending"
+        updated_at = (
+            min(now, created_at + timedelta(hours=rng.randint(5, 96)))
+            if progressed
+            else None
+        )
+        is_escalated = status in ("Pending", "Under Review") and priority in ("High", "Emergency")
+        complaint = Complaint(
+            title=issue,
+            category=category,
+            description=(
+                "{} at {}, {}, Mumbai. Residents have requested inspection and "
+                "timely action from the municipal team.".format(issue, street, area)
+            ),
+            priority=priority,
+            department=department_name,
+            location="{}, {}, {}, Mumbai".format(street, area, ward),
+            city="Mumbai",
+            ward=ward,
+            area=area,
+            street=street,
+            landmark=landmark,
+            incident_date=incident_date,
+            visit_time=visit_times[index % len(visit_times)],
+            urgency_note=(
+                "Please inspect promptly; the issue may affect pedestrian safety."
+                if priority in ("High", "Emergency")
+                else None
+            ),
+            created_by=citizen.id,
+            assigned_officer=officer.id if officer else None,
+            status=status,
+            is_escalated=is_escalated,
+            created_at=created_at,
+            updated_at=updated_at,
+        )
+        db.session.add(complaint)
+        complaints.append((complaint, citizen, officer, department_name, status, index))
+    db.session.flush()
+
+    # Complaint history is a valid, chronological path ending at the current
+    # status; every complaint also has at least one uploaded image.
+    remarks = {
+        "Pending": "Complaint received and queued for department review.",
+        "Under Review": "Ward staff are verifying the report and location.",
+        "Assigned": "Complaint assigned to the responsible ward officer.",
+        "In Progress": "Field team has started work at the reported location.",
+        "Resolved": "Repair or service action completed and verified.",
+        "Closed": "Case closed after completion of the municipal action.",
+    }
+    for complaint, citizen, officer, department_name, status, index in complaints:
+        end_index = STATUS_CHAIN.index(status)
+        status_steps = STATUS_CHAIN[: end_index + 1]
+        if status == "Closed":
+            status_steps = STATUS_CHAIN
+        start = complaint.created_at
+        elapsed = (complaint.updated_at - start) if complaint.updated_at else timedelta(0)
+        for step_index, new_status in enumerate(status_steps):
+            changed_at = start + elapsed * (step_index / max(len(status_steps) - 1, 1))
+            db.session.add(
+                StatusLog(
+                    complaint_id=complaint.id,
+                    old_status=status_steps[step_index - 1] if step_index else None,
+                    new_status=new_status,
+                    remark=remarks[new_status],
+                    changed_at=changed_at,
+                )
+            )
+
+        db.session.add(
+            ComplaintImages(
+                complaint_id=complaint.id,
+                image_url="https://picsum.photos/seed/civicdesk-{}/800/600".format(complaint.id),
+                uploaded_at=complaint.created_at,
+            )
+        )
+        if index % 4 == 0:
+            db.session.add(
+                ComplaintImages(
+                    complaint_id=complaint.id,
+                    image_url="https://picsum.photos/seed/civicdesk-{}-detail/800/600".format(complaint.id),
+                    uploaded_at=complaint.created_at + timedelta(minutes=8),
+                )
+            )
+
+        if officer and status in ("Under Review", "Assigned", "In Progress", "Resolved", "Closed"):
+            db.session.add(
+                OfficerNote(
+                    complaint_id=complaint.id,
+                    author_id=officer.id,
+                    text=(
+                        "Site inspection noted at {}. Coordinate with the {} team "
+                        "and update the resident after the next visit."
+                    ).format(complaint.area, department_name.lower()),
+                    created_at=complaint.updated_at or complaint.created_at,
+                )
+            )
+
+        if status in ("Assigned", "In Progress", "Resolved", "Closed"):
+            worker = workers[department_name]
+            complete = status in ("Resolved", "Closed")
+            db.session.add(
+                Assignment(
+                    complaint_id=complaint.id,
+                    worker_id=worker.id,
+                    assigned_by=officer.id,
+                    assigned_at=complaint.created_at + timedelta(hours=2),
+                    expected_completion_date=complaint.created_at.date() + timedelta(days=3),
+                    expected_duration="3 Days",
+                    internal_remarks="Coordinate with the ward office before closing the site visit.",
+                    checklist_verified=True,
+                    checklist_materials=complete,
+                    checklist_location=True,
+                    checklist_notified=complete,
+                )
+            )
+
+        if status in ("Resolved", "Closed"):
+            rating = 3 + (index % 3)
+            db.session.add(
+                Feedback(
+                    complaint_id=complaint.id,
+                    rating=rating,
+                    service_ratings=json.dumps(
+                        {"quality": rating, "response": max(2, rating - 1)},
+                        separators=(",", ":"),
+                        sort_keys=True,
+                    ),
+                    categories=json.dumps(
+                        ["Timely update", "Problem addressed"] if rating >= 4 else ["Could be faster"]
+                    ),
+                    comments=(
+                        "The ward team resolved the issue. Thank you for the update."
+                        if rating >= 4
+                        else "The issue was addressed; response time could improve."
+                    ),
+                    improvement="Please share an estimated completion date earlier." if rating == 3 else None,
+                    would_recommend="Yes" if rating >= 4 else "Maybe",
+                    is_anonymous=index % 5 == 0,
+                    submitted_at=complaint.updated_at or complaint.created_at,
+                )
+            )
+
+        notification_events = [
+            ("submitted", "Complaint received", complaint.created_at),
+        ]
+        if status != "Pending":
+            notification_events.append(("verified", "Complaint verified by ward staff", complaint.created_at + timedelta(hours=1)))
+        if status in ("Assigned", "In Progress", "Resolved", "Closed"):
+            notification_events.append(("assigned", "A field team has been assigned to your complaint", complaint.created_at + timedelta(hours=2)))
+        if status in ("Resolved", "Closed"):
+            notification_events.append(("resolved", "Municipal action has been completed", complaint.updated_at or complaint.created_at))
+        for event_index, (event_type, message, event_time) in enumerate(notification_events):
+            db.session.add(
+                Notification(
+                    user_id=citizen.id,
+                    complaint_id=complaint.id,
+                    title="{}: CMP-{:05d}".format(message, complaint.id),
+                    message="{} — {}".format(message, complaint.title),
+                    type=event_type,
+                    is_read=(index + event_index) % 3 == 0,
+                    created_at=event_time,
+                )
+            )
+
+        db.session.add(
+            ActivityLog(
+                user_id=citizen.id,
+                complaint_id=complaint.id,
+                activity_type="complaint_submitted",
+                description="Submitted complaint CMP-{:05d} for {}.".format(complaint.id, complaint.area),
+                ip_address="203.0.113.{}".format(10 + index % 200),
+                created_at=complaint.created_at,
+            )
+        )
+        if status in ("Resolved", "Closed"):
+            db.session.add(
+                ActivityLog(
+                    user_id=citizen.id,
+                    complaint_id=complaint.id,
+                    activity_type="feedback_submitted",
+                    description="Submitted feedback for complaint CMP-{:05d}.".format(complaint.id),
+                    ip_address="203.0.113.{}".format(10 + index % 200),
+                    created_at=complaint.updated_at or complaint.created_at,
+                )
+            )
+    db.session.commit()
+
+    # Include pending, approved, rejected, and withdrawn transfer requests.
+    application_statuses = ["Pending", "Approved", "Rejected", "Withdrawn"]
+    active_departments = [
+        department for department in departments.values()
+        if department.status == "Active"
     ]
-    sample_ips = ['192.168.1.4', '192.168.1.12', '10.0.0.23', '172.16.4.9', '203.0.113.7']
-    session_count = 0
+    active_workers = list(workers.values())
+    for index, status in enumerate(application_statuses):
+        worker = active_workers[index]
+        target_department = active_departments[(index + 1) % len(active_departments)]
+        applied_at = random_past(rng, now, 4, 45)
+        reviewed = status in ("Approved", "Rejected")
+        db.session.add(
+            DepartmentApplication(
+                worker_id=worker.id,
+                department_id=target_department.id,
+                status=status,
+                message="I would like to contribute my field experience to {}.".format(
+                    target_department.department_name
+                ),
+                remark=(
+                    "Transfer approved after the ward roster review."
+                    if status == "Approved"
+                    else "Current staffing requirements do not permit this transfer."
+                    if status == "Rejected"
+                    else None
+                ),
+                applied_at=applied_at,
+                reviewed_at=applied_at + timedelta(days=2) if reviewed else None,
+                reviewed_by=admin.id if reviewed else None,
+            )
+        )
+        activity_type = {
+            "Pending": "department_application_submitted",
+            "Approved": "department_application_approved",
+            "Rejected": "department_application_rejected",
+            "Withdrawn": "department_application_withdrawn",
+        }[status]
+        db.session.add(
+            ActivityLog(
+                user_id=worker.id,
+                activity_type=activity_type,
+                description="{} request for {}.".format(
+                    status, target_department.department_name
+                ),
+                ip_address="198.51.100.24",
+                created_at=applied_at,
+            )
+        )
 
-    def add_sessions_for(user, n_range=(1, 3)):
-        nonlocal session_count
-        n = random.randint(*n_range)
-        for i in range(n):
-            device, os_name, browser = device_combos[(user.id + i) % len(device_combos)]
-            created = backdated(0, 14)
-            revoked = created + timedelta(days=random.randint(1, 5)) if (i > 0 and random.random() < 0.3) else None
-            db.session.add(LoginSession(
-                user_id=user.id, device=device, os=os_name, browser=browser,
-                ip_address=sample_ips[(user.id + i) % len(sample_ips)], status='Success',
-                created_at=created, last_active_at=created + timedelta(minutes=random.randint(1, 600)),
-                expires_at=created + timedelta(days=30), revoked_at=revoked,
-            ))
-            session_count += 1
+    # Department preferences are one-to-one; create one for every seeded user.
+    all_users = User.query.order_by(User.id).all()
+    for index, user in enumerate(all_users):
+        db.session.add(
+            NotificationPreference(
+                user_id=user.id,
+                email=True,
+                push=index % 5 != 0,
+                alerts=True,
+                security=True,
+                dept_updates=user.role in ("Officer", "Worker"),
+                weekly_reports=user.role in ("Admin", "Officer"),
+                updated_at=random_past(rng, now, 1, 30),
+            )
+        )
 
-    add_sessions_for(admin, n_range=(1, 2))
-    for dept_officers in officers['active'].values():
-        for off in dept_officers:
-            add_sessions_for(off)
-    for dept_workers in workers['active'].values():
-        for w in dept_workers:
-            add_sessions_for(w)
-    # A sample of citizens too, so citizen-side session management isn't empty either.
-    for citizen in citizens[:min(10, len(citizens))]:
-        add_sessions_for(citizen, n_range=(1, 2))
+    # Demo revoked-token identifiers are deterministic and are not valid JWTs.
+    for index, user in enumerate([admin, citizens[0], officers["Sanitation Department"]]):
+        db.session.add(
+            TokenBlocklist(
+                jti=str(uuid.uuid5(uuid.NAMESPACE_URL, "civicdesk-demo-revoked-{}".format(index))),
+                user_id=user.id,
+                expires_at=now + timedelta(days=7 + index),
+                created_at=random_past(rng, now, 1, 8),
+            )
+        )
 
-    # A few failed login attempts (wrong password) — no valid session lifecycle,
-    # just a record for security-event visibility.
-    for _ in range(6):
-        target = random.choice(citizens + [o for pool in officers['active'].values() for o in pool])
-        device, os_name, browser = random.choice(device_combos)
-        db.session.add(LoginSession(
-            user_id=target.id, device=device, os=os_name, browser=browser,
-            ip_address=random.choice(sample_ips), status='Failed',
-            created_at=backdated(0, 10), last_active_at=None, expires_at=None, revoked_at=None,
-        ))
-        session_count += 1
+    # Expired hashes let the reset-flow screens show realistic records without
+    # leaving a usable one-time code in the seeded database.
+    for index, email in enumerate(
+        ["reset.request.1@example.com", "reset.request.2@example.com", "reset.request.3@example.com"]
+    ):
+        created_at = random_past(rng, now, 2, 8)
+        db.session.add(
+            PasswordResetOTP(
+                email=email,
+                otp_hash=generate_password_hash("expired-demo-code"),
+                attempts=index,
+                expires_at=created_at - timedelta(minutes=5),
+                created_at=created_at,
+            )
+        )
+
+    contact_messages = [
+        ("Asha Kulkarni", "asha.kulkarni@example.com", "Streetlight outage", "The streetlight outside our housing society has been off for four evenings."),
+        ("Imran Shaikh", "imran.shaikh@example.com", "Water supply query", "Could you share the expected restoration time for the water line repair in our lane?"),
+        ("Ritu Nair", "ritu.nair@example.com", "Public garden maintenance", "The walking path near the garden entrance needs cleaning and minor repairs."),
+        ("Sameer Patil", "sameer.patil@example.com", "Complaint tracking help", "Please advise how residents can add an update to an existing complaint."),
+    ]
+    for index, (name, email, subject, message) in enumerate(contact_messages):
+        db.session.add(
+            ContactMessage(
+                name=name,
+                email=email,
+                subject=subject,
+                message=message,
+                is_read=index % 2 == 0,
+                created_at=random_past(rng, now, 1, 20),
+            )
+        )
+
+    announcement_specs = [
+        ("Monsoon drain inspection schedule", "Maintenance", "Important", "All Users", "Published", True),
+        ("Public safety advisory for heavy rainfall", "Alert", "Emergency", "Citizens", "Published", True),
+        ("Updated ward office service hours", "General", "Normal", "All Users", "Published", False),
+        ("Worker field safety refresher", "Policy", "Important", "Workers", "Scheduled", False),
+        ("Draft: Citizen service satisfaction survey", "General", "Normal", "Citizens", "Draft", False),
+        ("Completed water-pipeline maintenance notice", "Maintenance", "Normal", "All Users", "Archived", False),
+    ]
+    for index, (title, category, priority, audience, status, is_pinned) in enumerate(announcement_specs):
+        created_at = random_past(rng, now, 45, 90) if status == "Archived" else random_past(rng, now, 3, 90)
+        publish_at = (
+            now + timedelta(days=4)
+            if status == "Scheduled"
+            else created_at if status in ("Published", "Archived") else None
+        )
+        expiry_at = (
+            created_at + timedelta(days=14)
+            if status == "Archived"
+            else now + timedelta(days=30) if status == "Published" else None
+        )
+        announcement = Announcement(
+            title=title,
+            summary="CivicDesk update for Mumbai residents and municipal field teams.",
+            content=(
+                "{}. Residents can contact their ward office or submit a service request "
+                "through CivicDesk for follow-up by the relevant municipal department."
+            ).format(title),
+            category=category,
+            priority=priority,
+            audience=audience,
+            status=status,
+            is_pinned=is_pinned,
+            views=[184, 96, 73, 0, 0, 42][index],
+            publish_at=publish_at,
+            expiry_at=expiry_at,
+            author_id=admin.id,
+            created_at=created_at,
+            updated_at=created_at if status != "Draft" else None,
+        )
+        db.session.add(announcement)
+        if status in ("Published", "Scheduled", "Archived"):
+            activity_type = {
+                "Published": "announcement_published",
+                "Scheduled": "announcement_scheduled",
+                "Archived": "announcement_archived",
+            }[status]
+            db.session.add(
+                ActivityLog(
+                    user_id=admin.id,
+                    activity_type=activity_type,
+                    description="{} announcement '{}'.".format(status, title),
+                    ip_address="198.51.100.10",
+                    created_at=created_at,
+                )
+            )
+
+    # Successful sessions use documentation-only IP ranges; failed attempts
+    # have no expiry or last-active timestamp, matching the login flow.
+    session_users = [admin] + list(officers.values())[:3] + citizens[:4]
+    for index, user in enumerate(session_users):
+        created_at = random_past(rng, now, 0, 12)
+        db.session.add(
+            LoginSession(
+                user_id=user.id,
+                jti=None,
+                device=["Desktop", "Mobile", "Tablet"][index % 3],
+                os=["Windows", "Android", "iOS"][index % 3],
+                browser=["Chrome", "Chrome", "Safari"][index % 3],
+                ip_address="192.0.2.{}".format(10 + index),
+                status="Success",
+                created_at=created_at,
+                last_active_at=min(now, created_at + timedelta(minutes=45 + index * 10)),
+                expires_at=created_at + timedelta(days=30),
+                revoked_at=created_at + timedelta(days=1) if index == 2 else None,
+            )
+        )
+    for index in range(3):
+        user = citizens[index]
+        db.session.add(
+            LoginSession(
+                user_id=user.id,
+                device=["Mobile", "Desktop", "Mobile"][index],
+                os=["Android", "Windows", "iOS"][index],
+                browser=["Chrome", "Edge", "Safari"][index],
+                ip_address="203.0.113.{}".format(40 + index),
+                status="Failed",
+                created_at=random_past(rng, now, 1, 6),
+            )
+        )
+
     db.session.commit()
-    print(f"✔ Login sessions added ({session_count}: active officers/workers/admin/sample citizens, "
-          f"a few revoked, a few failed attempts).")
-
-    print(f"\nAll done. Every dummy account's password is: {DEFAULT_PASSWORD}")
-    print(f"Admin login: {admin.email} / {DEFAULT_PASSWORD}")
-    print("Coverage check:")
-    print(f"  User.role:          Admin, Citizen, Officer, Worker (Title Case)")
-    print(f"  User.status:        {USER_STATUSES} (citizens always 'active')")
-    print(f"  Department.status:  {sorted({s for _, _, s in dept_specs})}")
-    print(f"  Complaint.status:   {status_choices}")
-    print(f"  Complaint.priority: {priority_choices}")
-    print("  Complaint.is_escalated: [True, False]")
-    print("  Notification.type: [submitted, verified, assigned, resolved]")
-    print("  ActivityLog.activity_type: [complaint_submitted, feedback_submitted, "
-          "department_created, officer_approved, officer_suspended, announcement_published, login]")
-    print("  Announcement.status: [Draft, Scheduled, Published, Archived]")
-    print("  LoginSession.status: [Success, Failed] (some revoked)")
+    print("CivicDesk demo data seeded successfully.")
+    print("  Departments: {}".format(Department.query.count()))
+    print("  Users: {}".format(User.query.count()))
+    print("  Complaints: {}".format(Complaint.query.count()))
+    print("  Every demonstration account uses password: {}".format(DEFAULT_PASSWORD))
+    print("  Administrator: admin@civicdesk.com / {}".format(DEFAULT_PASSWORD))
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Seed CivicDesk with bulk dummy data.')
-    parser.add_argument('--reset', action='store_true', help='Wipe all tables before seeding.')
-    args = parser.parse_args()
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Seed CivicDesk with India-based demo data.")
+    parser.add_argument("--reset", action="store_true", help="Recreate mapped tables before seeding.")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed for reproducible generated values.")
+    options = parser.parse_args()
 
     with app.app_context():
         db.create_all()
-        if args.reset:
+        if options.reset:
             reset_db()
-        seed()
+        seed(options.seed)

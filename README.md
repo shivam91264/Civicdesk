@@ -573,11 +573,13 @@ The frontend currently calls `http://127.0.0.1:5000/api` directly. Keep these po
 
 ## Seed Data and Test Accounts
 
-The seed script creates reproducible demonstration users and complaints. Run it from `backend/`:
+The seed script creates reproducible, India-based demonstration data across the database models. Run it from `backend/`:
 
 ```bash
 python seed_data.py
 ```
+
+The random seed defaults to `42`; pass `--seed <integer>` to choose another repeatable dataset.
 
 To wipe and reseed the database:
 
@@ -585,20 +587,18 @@ To wipe and reseed the database:
 python seed_data.py --reset
 ```
 
-The seed script assigns every generated dummy account:
+The script leaves an existing complaint dataset unchanged unless `--reset` is used. Every seeded account uses:
 
 - Password: `Password@123`
 - Administrator: `admin@civicdesk.com`
-- Citizen, officer, and worker accounts use generated civicdesk.com or example.com addresses.
+- Citizen accounts use `example.com` addresses; officer and worker accounts use the reserved `civicdesk.example` domain.
 
-The administrator seed account is also available during database initialization as:
+Application initialization also provides a separate administrator account:
 
 - Email: `admin@gmail.com`
 - Password: `Admin@123`
 
 unless `ADMIN_EMAIL` and `ADMIN_PASSWORD` override those defaults.
-
-The generated officer and worker addresses are not fixed to one public address because they are generated deterministically during seeding. Inspect the database or seed output to obtain a specific seeded account.
 
 ## Testing
 
