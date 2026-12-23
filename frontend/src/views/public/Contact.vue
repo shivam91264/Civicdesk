@@ -1,142 +1,254 @@
 <template>
-  <div class="min-h-screen bg-[#F8FAFC] font-sans text-slate-800">
+  <div class="min-h-screen bg-[#F8FAFC] font-sans text-slate-800 overflow-x-hidden">
     <Navbar />
 
-    <main class="pt-20">
+    <main class="pt-16 sm:pt-20 animate-fade-in">
       <!-- Hero Section -->
-      <section class="py-20 px-6 bg-white border-b border-slate-100">
-        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12">
-          <div class="flex-1 text-center lg:text-left">
-            <h1 class="text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight mb-6">Contact CivicDesk</h1>
-            <p class="text-lg text-slate-600 mb-8 max-w-xl lg:mx-0 mx-auto leading-relaxed">
+      <section class="relative overflow-hidden bg-white border-b border-slate-200/75 py-12 sm:py-16 lg:py-24 px-4 sm:px-6 lg:px-8">
+        <!-- Subtle Background Accent -->
+        <div
+          class="absolute inset-0 hero-dot-pattern opacity-45 pointer-events-none"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="absolute -top-24 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-blue-100/50 blur-3xl pointer-events-none"
+          aria-hidden="true"
+        ></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-10 lg:gap-14">
+          <div class="flex-1 w-full min-w-0 text-center lg:text-left">
+            <h1 class="text-3xl sm:text-4xl lg:text-[50px] font-extrabold text-slate-900 tracking-[-0.025em] leading-[1.12] mb-5 sm:mb-6 break-words">
+              Contact CivicDesk
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 mb-7 sm:mb-9 max-w-xl mx-auto lg:mx-0 leading-relaxed">
               We're here to help. Whether you have a question, feedback, or need technical assistance, feel free to
               reach out to us.
             </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <a href="#contact-form"
-                class="bg-[#2563EB] hover:bg-[#1E40AF] text-white px-8 py-3.5 rounded-lg font-semibold transition-all shadow-md">Send
-                Message</a>
-              <router-link to="/faq"
-                class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-3.5 rounded-lg font-semibold transition-all">View
-                FAQs</router-link>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto lg:mx-0">
+              <a
+                href="#contact-form"
+                class="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1E40AF] active:scale-[0.99] text-white px-7 sm:px-8 py-3 rounded-xl text-sm sm:text-base font-semibold transition-all duration-200 shadow-sm hover:shadow-md hover:shadow-blue-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/50 focus-visible:ring-offset-2"
+              >
+                <span>Send Message</span>
+                <ArrowRight class="w-4 h-4 shrink-0" aria-hidden="true" />
+              </a>
+              <router-link
+                to="/faq"
+                class="min-h-[48px] inline-flex items-center justify-center bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-slate-300 px-7 sm:px-8 py-3 rounded-xl text-sm sm:text-base font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/40 focus-visible:ring-offset-2"
+              >
+                View FAQs
+              </router-link>
             </div>
           </div>
-          <div class="flex-1 w-full h-80 rounded-2xl overflow-hidden shadow-lg border border-slate-100">
-            <img 
-              src="../../assets/contact.jpg" 
-              alt="Contact CivicDesk Support" 
-              class="w-full h-full object-cover"
-            />
+
+          <div class="flex-1 w-full min-w-0">
+            <div class="relative rounded-2xl p-2 bg-white border border-slate-200/80 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.18)]">
+              <div class="w-full aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-xl overflow-hidden bg-slate-100">
+                <img
+                  src="../../assets/contact.jpg"
+                  alt="Contact CivicDesk Support"
+                  class="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- Contact Info Cards -->
-      <section class="py-20 px-6 max-w-7xl mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div v-for="info in contactInfo" :key="info.title"
-            class="bg-white p-6 rounded-[14px] border border-slate-100 shadow-sm hover:shadow-md transition-all">
-            <div class="w-12 h-12 bg-blue-50 text-[#2563EB] rounded-xl flex items-center justify-center mb-4">
-              <component :is="info.icon" class="w-6 h-6" />
+      <section class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <article
+            v-for="info in contactInfo"
+            :key="info.title"
+            class="group bg-white p-6 rounded-2xl border border-slate-200/80 hover:border-blue-300/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-lg hover:shadow-slate-900/5 hover:-translate-y-1 transition-all duration-200 flex flex-col min-w-0"
+          >
+            <div class="w-12 h-12 bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 rounded-xl flex items-center justify-center mb-5 shrink-0 group-hover:bg-[#2563EB] group-hover:text-white group-hover:ring-[#2563EB] transition-colors duration-200">
+              <component :is="info.icon" class="w-6 h-6" aria-hidden="true" />
             </div>
-            <h3 class="font-bold text-slate-900 mb-1">{{ info.title }}</h3>
-            <p class="text-sm font-semibold text-[#2563EB] mb-2">{{ info.value }}</p>
-            <p class="text-xs text-slate-500">{{ info.desc }}</p>
-          </div>
+            <h3 class="text-base font-bold text-slate-900 tracking-tight mb-1 break-words">
+              {{ info.title }}
+            </h3>
+            <p class="text-sm font-semibold text-[#2563EB] mb-2 tabular-nums break-words">
+              {{ info.value }}
+            </p>
+            <p class="text-xs sm:text-[13px] text-slate-500 leading-relaxed tabular-nums break-words">
+              {{ info.desc }}
+            </p>
+          </article>
         </div>
       </section>
 
       <!-- Form Section -->
-      <section id="contact-form" class="py-20 px-6 bg-white">
-        <div class="max-w-4xl mx-auto">
-          <div class="bg-[#F8FAFC] p-8 md:p-12 rounded-[14px] border border-slate-100">
-            <h2 class="text-2xl font-bold text-slate-900 mb-2">Send Us a Message</h2>
-            <p class="text-slate-600 mb-8">We'll get back to you as soon as possible.</p>
+      <section id="contact-form" class="scroll-mt-20 py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-white border-t border-slate-200/75">
+        <div class="max-w-3xl mx-auto">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.05),0_16px_40px_-20px_rgba(15,23,42,0.12)] overflow-hidden">
+            <div class="h-1.5 w-full bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#3B82F6]" aria-hidden="true"></div>
 
-            <!-- Global API error banner -->
-            <div v-if="globalError" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-              {{ globalError }}
+            <!-- Card Header -->
+            <div class="px-5 py-6 sm:px-10 sm:pt-9 sm:pb-6 bg-slate-50/55 border-b border-slate-100">
+              <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0">
+                  <MessageSquare class="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                    Send Us a Message
+                  </h2>
+                  <p class="text-sm sm:text-[15px] text-slate-600 mt-1 leading-relaxed">
+                    We'll get back to you as soon as possible.
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <form @submit.prevent="handleSubmit" class="space-y-6">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label class="block text-sm font-medium text-slate-700 mb-1.5">Full Name <span
-                      class="text-red-500">*</span></label>
-                  <input v-model="form.name" type="text" :class="inputClasses(errors.name)" placeholder="John Doe" />
-                  <p v-if="errors.name" class="text-red-500 text-xs mt-1">{{ errors.name }}</p>
+            <div class="p-5 sm:p-10">
+              <!-- Global API error banner -->
+              <div
+                v-if="globalError"
+                role="alert"
+                class="mb-6 flex items-start sm:items-center gap-2.5 px-4 py-3 bg-red-50 border border-red-200/90 rounded-xl text-red-700 text-sm font-medium"
+              >
+                <AlertCircle class="w-4 h-4 text-red-500 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+                <span class="break-words min-w-0">{{ globalError }}</span>
+              </div>
+
+              <form @submit.prevent="handleSubmit" novalidate class="space-y-5 sm:space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                  <div class="min-w-0">
+                    <label for="contact-name" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                      Full Name <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                      <User class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                      <input
+                        id="contact-name"
+                        v-model="form.name"
+                        type="text"
+                        :class="inputClasses(errors.name, true)"
+                        placeholder="John Doe"
+                      />
+                    </div>
+                    <p v-if="errors.name" class="text-red-600 text-xs font-medium mt-1.5">{{ errors.name }}</p>
+                  </div>
+
+                  <div class="min-w-0">
+                    <label for="contact-email" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                      Email Address <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                      <Mail class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                      <input
+                        id="contact-email"
+                        v-model="form.email"
+                        type="email"
+                        :class="inputClasses(errors.email, true)"
+                        placeholder="john@example.com"
+                      />
+                    </div>
+                    <p v-if="errors.email" class="text-red-600 text-xs font-medium mt-1.5">{{ errors.email }}</p>
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-sm font-medium text-slate-700 mb-1.5">Email Address <span
-                      class="text-red-500">*</span></label>
-                  <input v-model="form.email" type="email" :class="inputClasses(errors.email)"
-                    placeholder="john@example.com" />
-                  <p v-if="errors.email" class="text-red-500 text-xs mt-1">{{ errors.email }}</p>
+
+                <div class="min-w-0">
+                  <label for="contact-subject" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                    Subject
+                  </label>
+                  <div class="relative">
+                    <select
+                      id="contact-subject"
+                      v-model="form.subject"
+                      :class="[inputClasses(false), 'appearance-none pr-10 cursor-pointer']"
+                    >
+                      <option>General Inquiry</option>
+                      <option>Technical Support</option>
+                      <option>Feedback</option>
+                    </select>
+                    <ChevronDown
+                      class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1.5">Subject</label>
-                <select v-model="form.subject" :class="inputClasses(false)">
-                  <option>General Inquiry</option>
-                  <option>Technical Support</option>
-                  <option>Feedback</option>
-                </select>
-              </div>
+                <div class="min-w-0">
+                  <label for="contact-message" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+                    Message <span class="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    v-model="form.message"
+                    rows="5"
+                    :class="[inputClasses(errors.message), 'resize-y leading-relaxed']"
+                    placeholder="Describe your message..."
+                  ></textarea>
+                  <p v-if="errors.message" class="text-red-600 text-xs font-medium mt-1.5">{{ errors.message }}</p>
+                </div>
 
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1.5">Message <span
-                    class="text-red-500">*</span></label>
-                <textarea v-model="form.message" rows="5" :class="inputClasses(errors.message)"
-                  placeholder="Describe your message..."></textarea>
-                <p v-if="errors.message" class="text-red-500 text-xs mt-1">{{ errors.message }}</p>
-              </div>
+                <div class="min-w-0">
+                  <label
+                    for="terms"
+                    class="flex items-start gap-3 cursor-pointer p-3.5 sm:p-4 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-blue-50/30 hover:border-blue-200/70 transition-colors"
+                  >
+                    <input
+                      v-model="form.agreed"
+                      type="checkbox"
+                      id="terms"
+                      class="w-4 h-4 mt-0.5 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB] shrink-0 cursor-pointer"
+                    />
+                    <span class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      I agree that my information may be used to respond to my inquiry.
+                      <span class="text-red-500">*</span>
+                    </span>
+                  </label>
+                  <p v-if="errors.agreed" class="text-red-600 text-xs font-medium mt-1.5">{{ errors.agreed }}</p>
+                </div>
 
-              <div class="flex items-center gap-2">
-                <input v-model="form.agreed" type="checkbox" id="terms"
-                  class="w-4 h-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
-                <label for="terms" class="text-sm text-slate-600">I agree that my information may be used to respond to
-                  my inquiry. <span class="text-red-500">*</span></label>
-              </div>
-              <p v-if="errors.agreed" class="text-red-500 text-xs mt-1">{{ errors.agreed }}</p>
-
-              <button type="submit" :disabled="isSubmitting"
-                class="w-full bg-[#2563EB] text-white py-3 rounded-lg font-bold hover:bg-[#1E40AF] transition-all disabled:opacity-50">
-                {{ isSubmitting ? 'Sending...' : 'Send Message' }}
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      <!-- Team Section -->
-      <section class="py-20 px-6 max-w-7xl mx-auto">
-        <h2 class="text-3xl font-bold text-slate-900 text-center mb-12">Meet The Core Team</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
-          <div v-for="member in team" :key="member.name"
-            class="bg-white p-6 rounded-[14px] border border-slate-100 text-center hover:shadow-md transition-all">
-            <img :src="member.image" :alt="member.name" @error="useAvatar"
-              class="w-20 h-20 bg-slate-100 rounded-full mx-auto mb-4 border-2 border-slate-50" />
-            <h4 class="font-bold text-slate-900">{{ member.name }}</h4>
-            <p class="text-sm text-[#2563EB] font-medium">{{ member.role }}</p>
+                <button
+                  type="submit"
+                  :disabled="isSubmitting"
+                  class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1E40AF] active:scale-[0.99] text-white py-3 px-6 rounded-xl text-sm sm:text-base font-semibold shadow-sm hover:shadow-md hover:shadow-blue-600/20 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/50 focus-visible:ring-offset-2"
+                >
+                  <Loader2 v-if="isSubmitting" class="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
+                  <Send v-else class="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{{ isSubmitting ? 'Sending...' : 'Send Message' }}</span>
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
     <!-- Success Modal -->
-    <div v-if="showSuccess"
-      class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-slate-900/40 backdrop-blur-sm">
-      <div class="bg-white p-8 rounded-[14px] max-w-sm w-full text-center">
-        <div class="w-16 h-16 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle class="w-8 h-8" />
+    <transition name="fade">
+      <div
+        v-if="showSuccess"
+        role="dialog"
+        aria-modal="true"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm font-sans"
+      >
+        <div class="modal-panel bg-white rounded-2xl max-w-sm w-full text-center shadow-2xl border border-slate-200/80 overflow-hidden">
+          <div class="h-1.5 w-full bg-gradient-to-r from-emerald-400 to-emerald-600" aria-hidden="true"></div>
+          <div class="p-6 sm:p-8">
+            <div class="w-16 h-16 bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-600/20 rounded-2xl flex items-center justify-center mx-auto mb-5">
+              <CheckCircle class="w-8 h-8" aria-hidden="true" />
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 tracking-tight mb-2">Thank you!</h3>
+            <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+              We have received your message and will respond soon.
+            </p>
+            <button
+              type="button"
+              @click="showSuccess = false"
+              class="w-full min-h-[44px] bg-[#2563EB] hover:bg-[#1E40AF] active:scale-[0.99] text-white py-2.5 px-5 rounded-xl text-sm font-semibold shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/50 focus-visible:ring-offset-1"
+            >
+              Return Home
+            </button>
+          </div>
         </div>
-        <h3 class="text-xl font-bold text-slate-900 mb-2">Thank you!</h3>
-        <p class="text-slate-600 mb-6">We have received your message and will respond soon.</p>
-        <button @click="showSuccess = false" class="w-full bg-[#2563EB] text-white py-2 rounded-lg font-bold">Return
-          Home</button>
       </div>
-    </div>
+    </transition>
 
     <Footer />
   </div>
@@ -146,7 +258,11 @@
 import { ref, reactive } from 'vue'
 import Navbar from '@/components/Navbar.vue'
 import Footer from '@/components/Footer.vue'
-import { Mail, Phone, MapPin, Clock, CheckCircle } from 'lucide-vue-next'
+import {
+  Mail, Phone, MapPin, Clock, CheckCircle,
+  ArrowRight, MessageSquare, AlertCircle, User,
+  ChevronDown, Send, Loader2
+} from 'lucide-vue-next'
 import axios from 'axios'
 
 const isSubmitting = ref(false)
@@ -162,21 +278,12 @@ const contactInfo = [
   { title: 'Working Hours', value: 'Mon - Fri', desc: '9:00 AM - 6:00 PM', icon: Clock }
 ]
 
-const team = [
-  { name: 'Guhan M R', role: 'Project Manager', image: '/Team/guhan.jpg' },
-  { name: 'Gupta Shivam Rakesh', role: 'Frontend Dev', image: '/Team/shivam.jpg' },
-  { name: 'Akshat B Gupta', role: 'Backend Dev', image: '/Team/akshat.jpg' },
-  { name: 'Akash Maurya', role: 'QA & Testing', image: '/Team/akash.jpg' },
-  { name: 'Girish M', role: 'Code Reviewer', image: '/Team/girish.jpg' }
-]
-
-const useAvatar = (event) => {
-  event.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(event.target.alt)}&background=2563EB&color=fff`
-}
-
-const inputClasses = (hasError) => [
-  'w-full px-4 py-3 rounded-lg border transition-all',
-  hasError ? 'border-red-500 bg-red-50/50' : 'border-slate-300 focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]'
+const inputClasses = (hasError, hasLeadingIcon = false) => [
+  'w-full min-h-[46px] py-3 rounded-xl border text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-2',
+  hasLeadingIcon ? 'pl-10 pr-4' : 'px-4',
+  hasError
+    ? 'border-red-400 bg-red-50/40 focus:border-red-500 focus:ring-red-200'
+    : 'border-slate-200 bg-white hover:border-slate-300 focus:border-[#2563EB] focus:ring-[#2563EB]/20'
 ]
 
 const handleSubmit = async () => {
@@ -220,5 +327,46 @@ const handleSubmit = async () => {
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-.font-sans { font-family: 'Inter', sans-serif; }
+
+.font-sans {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.hero-dot-pattern {
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.25s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active .modal-panel {
+  transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fade-leave-active .modal-panel {
+  transition: all 0.18s ease-in;
+}
+
+.fade-enter-from .modal-panel,
+.fade-leave-to .modal-panel {
+  opacity: 0;
+  transform: scale(0.95) translateY(8px);
+}
 </style>
