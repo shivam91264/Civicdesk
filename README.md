@@ -571,6 +571,7 @@ The frontend API origin defaults to `http://127.0.0.1:5000`. To override it loca
 ## Deployment
 
 The repository includes a Render Blueprint in `render.yaml` for the Flask API and a Vercel SPA rewrite in `frontend/vercel.json`.
+See the step-by-step [deployment guide](./README_DEPLOYMENT.md) for Neon, Render, Vercel, environment variables, and upload storage.
 
 1. Create a Neon PostgreSQL database and copy its connection string.
 2. Deploy the repository to Render using the Blueprint. Enter the Neon connection string for `DATABASE_URL`; set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SEED_DEFAULT_PASSWORD`, and `ALLOWED_ORIGINS` when prompted. `ALLOWED_ORIGINS` must contain the exact Vercel site origin, such as `https://civicdesk.example`.
