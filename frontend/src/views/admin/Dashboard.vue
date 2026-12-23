@@ -1,226 +1,429 @@
 <template>
-  <div class="font-sans animate-fade-in">
+  <div class="font-sans animate-fade-in w-full min-w-0">
+    <!-- Welcome Header -->
+    <header class="mb-6 sm:mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="min-w-0">
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight break-words">
+          Good Morning, System Administrator
+        </h1>
+        <p class="text-slate-500 mt-1.5 text-sm sm:text-[15px] leading-relaxed max-w-2xl">
+          Monitor platform performance, manage departments, and oversee system operations.
+        </p>
+      </div>
+      <div class="bg-white px-4 py-3 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 flex items-center gap-3.5 self-start md:self-auto max-w-full sm:shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0">
+          <Clock class="w-5 h-5" aria-hidden="true" />
+        </div>
+        <div class="min-w-0">
+          <span class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider leading-snug break-words">
+            <Calendar class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+            <span>{{ currentDate }}</span>
+          </span>
+          <span class="block text-xl sm:text-2xl font-bold text-[#2563EB] tracking-tight leading-tight tabular-nums mt-0.5">
+            {{ currentTime }}
+          </span>
+        </div>
+      </div>
+    </header>
 
-        <!-- Welcome Header -->
-        <header class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 class="text-3xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
-              Good Morning, System Administrator
-            </h1>
-            <p class="text-gray-500 mt-1 text-sm md:text-base">
-              Monitor platform performance, manage departments, and oversee system operations.
-            </p>
+    <!-- Top Statistics Grid -->
+    <section
+      class="mb-6 sm:mb-8 grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4"
+      aria-label="System Statistics"
+    >
+      <div
+        v-for="(stat, index) in topStats"
+        :key="stat.key"
+        :class="[
+          'bg-white p-4 sm:p-5 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 hover:border-slate-300/90 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group flex flex-col min-w-0',
+          index === topStats.length - 1 ? 'min-[360px]:col-span-2 md:col-span-1' : ''
+        ]"
+      >
+        <div class="flex justify-between items-start gap-2 mb-3.5 sm:mb-4">
+          <div :class="['w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200', stat.colorClass]">
+            <component :is="stat.icon" class="w-5 h-5" :class="stat.textClass" aria-hidden="true" />
           </div>
-          <div class="text-right flex flex-col items-start md:items-end bg-white px-5 py-3 rounded-[14px] shadow-sm border border-gray-100">
-            <span class="text-sm font-medium text-gray-500 uppercase tracking-wider">{{ currentDate }}</span>
-            <span class="text-2xl font-bold text-[#2563EB]">{{ currentTime }}</span>
-          </div>
-        </header>
-
-        <!-- Top Statistics Grid -->
-        <section class="mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4" aria-label="System Statistics">
-          <div 
-            v-for="(stat, index) in topStats" 
-            :key="index"
-            class="bg-white p-5 rounded-[14px] shadow-sm hover:shadow-md transition-all duration-300 border border-gray-50 group flex flex-col"
+          <span
+            :class="[
+              'text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 whitespace-nowrap ring-1 ring-inset',
+              stat.trend === '—'
+                ? 'bg-slate-100 text-slate-500 ring-slate-500/15'
+                : stat.trendUp
+                  ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+                  : 'bg-red-50 text-red-700 ring-red-600/20'
+            ]"
           >
-            <div class="flex justify-between items-start mb-4">
-              <div :class="`p-3 rounded-xl ${stat.colorClass} group-hover:scale-110 transition-transform duration-300`">
-                <component :is="stat.icon" class="w-6 h-6" :class="stat.textClass" />
+            {{ stat.trend }}
+          </span>
+        </div>
+        <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-none tabular-nums mb-1.5">
+          {{ stat.value }}
+        </h3>
+        <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wide leading-snug break-words">
+          {{ stat.label }}
+        </p>
+      </div>
+    </section>
+
+    <!-- System Health & Quick Actions -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6 mb-6 sm:mb-8">
+      <!-- System Health -->
+      <section class="xl:col-span-2 bg-white p-4 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0">
+        <div class="flex items-center gap-2.5 mb-4 sm:mb-5">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0">
+            <Activity class="w-4 h-4" aria-hidden="true" />
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">System Health</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+          <div
+            v-for="(health, index) in systemHealth"
+            :key="index"
+            class="p-3.5 sm:p-4 rounded-xl bg-slate-50/70 border border-slate-200/70 hover:bg-slate-50 hover:border-slate-300/80 transition-colors flex items-center gap-3.5 min-w-0"
+          >
+            <span
+              :class="['w-2.5 h-2.5 rounded-full shrink-0 ring-4 ring-slate-200/70', health.statusColor]"
+              aria-hidden="true"
+            ></span>
+            <div class="min-w-0">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider leading-snug break-words">
+                {{ health.label }}
+              </p>
+              <p class="text-sm font-semibold text-slate-800 mt-0.5 leading-snug break-words">
+                {{ health.value }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="bg-white p-4 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0 flex flex-col">
+        <div class="flex items-center gap-2.5 mb-4 sm:mb-5">
+          <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-600/15 flex items-center justify-center shrink-0">
+            <Zap class="w-4 h-4" aria-hidden="true" />
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Quick Actions</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-3 flex-1">
+          <button
+            v-for="(action, index) in quickActions"
+            :key="index"
+            type="button"
+            @click="router.push(action.route)"
+            class="group flex flex-col items-center justify-center gap-2.5 p-3.5 sm:p-4 min-h-[96px] rounded-xl bg-slate-50/70 border border-slate-200/70 hover:border-[#2563EB]/40 hover:bg-blue-50/60 text-slate-700 hover:text-[#2563EB] active:scale-[0.98] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 min-w-0"
+          >
+            <span class="w-10 h-10 rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-center text-slate-600 group-hover:bg-[#2563EB] group-hover:border-[#2563EB] group-hover:text-white transition-colors shrink-0">
+              <component :is="action.icon" class="w-5 h-5" aria-hidden="true" />
+            </span>
+            <span class="text-xs font-semibold text-center leading-snug break-words">{{ action.label }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Charts Overview -->
+    <section class="grid grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6 mb-6 sm:mb-8">
+      <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0">
+        <div class="flex items-center gap-2.5 mb-4 sm:mb-5">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0">
+            <TrendingUp class="w-4 h-4" aria-hidden="true" />
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Monthly User Growth</h2>
+        </div>
+        <div class="relative h-60 sm:h-64 lg:h-72 w-full min-w-0">
+          <canvas ref="growthChartRef"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0">
+        <div class="flex items-center gap-2.5 mb-4 sm:mb-5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-[#1E40AF] ring-1 ring-inset ring-indigo-600/15 flex items-center justify-center shrink-0">
+            <PieChart class="w-4 h-4" aria-hidden="true" />
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Complaint Category Distribution</h2>
+        </div>
+        <div ref="categoryWrapperRef" class="relative h-72 sm:h-64 lg:h-72 w-full min-w-0 flex justify-center">
+          <canvas ref="categoryChartRef"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complex Data Tables Section -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 sm:gap-6 mb-6 sm:mb-8">
+      <!-- Department Performance -->
+      <section class="xl:col-span-2 bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 overflow-hidden min-w-0 flex flex-col">
+        <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0">
+              <Building2 class="w-4 h-4" aria-hidden="true" />
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">Department Performance</h2>
+          </div>
+          <button
+            type="button"
+            @click="router.push('/admin/departmentmanagement')"
+            class="inline-flex items-center gap-1 text-xs sm:text-sm text-[#2563EB] font-semibold hover:text-[#1E40AF] hover:underline whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40 rounded-md px-1.5 py-1"
+          >
+            <span>View All</span>
+            <ArrowRight class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
+
+        <!-- Tablet & Desktop Table -->
+        <div class="hidden md:block overflow-x-auto custom-scrollbar flex-1">
+          <table class="w-full text-left border-collapse min-w-[620px]">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 text-[11px] uppercase tracking-wider font-semibold">
+                <th class="px-5 py-3.5 whitespace-nowrap">Department</th>
+                <th class="px-4 py-3.5 text-center whitespace-nowrap">Complaints (Total/Pending)</th>
+                <th class="px-4 py-3.5 text-center whitespace-nowrap">Avg. Resolution</th>
+                <th class="px-4 py-3.5 text-center whitespace-nowrap">Score</th>
+                <th class="px-5 py-3.5 text-right whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+              <tr v-if="!departmentPerformance.length">
+                <td colspan="5" class="px-6 py-12 text-center">
+                  <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+                    <Building2 class="w-5 h-5" aria-hidden="true" />
+                  </div>
+                  <p class="text-sm font-medium text-slate-500">No complaint activity yet.</p>
+                </td>
+              </tr>
+              <tr
+                v-for="dept in departmentPerformance"
+                :key="dept.name"
+                class="hover:bg-slate-50/80 transition-colors"
+              >
+                <td class="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0">
+                      <Building2 class="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <span>{{ dept.name }}</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3.5 text-center whitespace-nowrap tabular-nums">
+                  <span class="text-slate-900 font-semibold">{{ dept.total }}</span>
+                  <span class="text-slate-300 mx-1">/</span>
+                  <span class="text-red-600 font-semibold">{{ dept.pending }}</span>
+                </td>
+                <td class="px-4 py-3.5 text-center text-slate-600 whitespace-nowrap tabular-nums">
+                  {{ dept.avgTime }}
+                </td>
+                <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                  <span
+                    :class="[
+                      'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ring-1 ring-inset',
+                      dept.score >= 90
+                        ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+                        : 'bg-amber-50 text-amber-700 ring-amber-600/20'
+                    ]"
+                  >
+                    {{ dept.score }}%
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                  <button
+                    type="button"
+                    @click="router.push('/admin/departmentmanagement')"
+                    class="px-3 py-1.5 min-h-[32px] text-xs font-semibold rounded-lg border border-slate-200 bg-white text-[#2563EB] hover:bg-blue-50 hover:border-blue-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+                  >
+                    Manage
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Card List -->
+        <div class="md:hidden divide-y divide-slate-100">
+          <div v-if="!departmentPerformance.length" class="px-4 py-10 text-center">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
+              <Building2 class="w-5 h-5" aria-hidden="true" />
+            </div>
+            <p class="text-sm font-medium text-slate-500">No complaint activity yet.</p>
+          </div>
+          <div
+            v-for="dept in departmentPerformance"
+            :key="dept.name"
+            class="p-4 space-y-3"
+          >
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0">
+                  <Building2 class="w-4 h-4" aria-hidden="true" />
+                </div>
+                <span class="font-semibold text-sm text-slate-900 leading-snug break-words">{{ dept.name }}</span>
               </div>
-              <span :class="['text-xs font-semibold px-2 py-1 rounded-full', stat.trendUp ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700']">
-                {{ stat.trend }}
+              <span
+                :class="[
+                  'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 ring-1 ring-inset',
+                  dept.score >= 90
+                    ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+                    : 'bg-amber-50 text-amber-700 ring-amber-600/20'
+                ]"
+              >
+                {{ dept.score }}%
               </span>
             </div>
-            <h3 class="text-3xl font-bold text-gray-900 mb-1">{{ stat.value }}</h3>
-            <p class="text-sm text-gray-500 font-medium">{{ stat.label }}</p>
-          </div>
-        </section>
-
-        <!-- System Health & Quick Actions -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          
-          <!-- System Health -->
-          <section class="lg:col-span-2 bg-white p-6 rounded-[14px] shadow-sm border border-gray-50">
-            <h2 class="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
-              <Activity class="w-5 h-5 text-[#2563EB]" /> System Health
-            </h2>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div v-for="(health, index) in systemHealth" :key="index" class="p-4 rounded-xl border border-gray-100 flex items-center gap-4">
-                <div :class="['w-3 h-3 rounded-full shadow-sm', health.statusColor]"></div>
-                <div>
-                  <p class="text-xs text-gray-500 uppercase tracking-wider">{{ health.label }}</p>
-                  <p class="font-semibold text-gray-900">{{ health.value }}</p>
-                </div>
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+              <div class="space-y-0.5 min-w-0">
+                <p class="text-slate-500">
+                  <span class="font-semibold text-slate-900 tabular-nums">{{ dept.total }}</span>
+                  <span class="text-slate-300 mx-1">/</span>
+                  <span class="font-semibold text-red-600 tabular-nums">{{ dept.pending }}</span>
+                </p>
+                <p class="text-slate-500 tabular-nums">{{ dept.avgTime }}</p>
               </div>
-            </div>
-          </section>
-
-          <!-- Quick Actions -->
-          <section class="bg-white p-6 rounded-[14px] shadow-sm border border-gray-50">
-            <h2 class="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
-              <Zap class="w-5 h-5 text-[#F59E0B]" /> Quick Actions
-            </h2>
-            <div class="grid grid-cols-2 gap-3">
-              <button 
-                v-for="(action, index) in quickActions" 
-                :key="index"
-                @click="router.push(action.route)"
-                class="flex flex-col items-center justify-center p-4 rounded-xl border border-gray-100 hover:border-[#2563EB] hover:bg-blue-50 text-gray-700 hover:text-[#2563EB] transition-colors duration-200"
+              <button
+                type="button"
+                @click="router.push('/admin/departmentmanagement')"
+                class="px-3 py-1.5 min-h-[34px] text-xs font-semibold rounded-lg border border-slate-200 bg-white text-[#2563EB] hover:bg-blue-50 hover:border-blue-200 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
               >
-                <component :is="action.icon" class="w-6 h-6 mb-2" />
-                <span class="text-xs font-semibold text-center">{{ action.label }}</span>
+                Manage
               </button>
             </div>
-          </section>
+          </div>
         </div>
+      </section>
 
-        <!-- Charts Overview -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <div class="bg-white p-6 rounded-[14px] shadow-sm border border-gray-50">
-            <h2 class="text-lg font-bold text-gray-900 mb-4">Monthly User Growth</h2>
-            <div class="relative h-64 w-full">
-              <canvas ref="growthChartRef"></canvas>
+      <!-- System Alerts -->
+      <section class="bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 flex flex-col min-w-0 overflow-hidden">
+        <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-red-50 text-[#EF4444] ring-1 ring-inset ring-red-600/15 flex items-center justify-center shrink-0">
+            <AlertTriangle class="w-4 h-4" aria-hidden="true" />
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">System Alerts</h2>
+        </div>
+        <div class="p-4 sm:p-6 flex-1 overflow-y-auto space-y-3 max-h-[400px] custom-scrollbar">
+          <div v-if="!systemAlerts.length" class="text-center py-8 px-4 flex flex-col items-center justify-center h-full">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-600/15 flex items-center justify-center mb-3">
+              <ShieldCheck class="w-5 h-5" aria-hidden="true" />
+            </div>
+            <p class="text-sm font-medium text-slate-500 leading-relaxed max-w-[220px]">
+              No active alerts. Everything looks normal.
+            </p>
+          </div>
+          <div
+            v-for="alert in systemAlerts"
+            :key="alert.id"
+            :class="`p-4 rounded-xl border border-l-4 ${alert.borderClass} ${alert.bgClass}`"
+          >
+            <div class="flex justify-between items-start gap-2">
+              <h4 :class="`font-semibold text-sm leading-snug break-words ${alert.textClass}`">
+                {{ alert.title }}
+              </h4>
+              <span v-if="alert.time" class="text-[11px] text-slate-500 font-medium shrink-0 tabular-nums">
+                {{ alert.time }}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm mt-1 text-slate-600 leading-relaxed break-words">
+              {{ alert.message }}
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Approvals & Activity Log -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 mb-2">
+      <!-- Pending Approvals -->
+      <section class="bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0 overflow-hidden flex flex-col">
+        <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-600/15 flex items-center justify-center shrink-0">
+            <UserCheck class="w-4 h-4" aria-hidden="true" />
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Pending Approvals</h2>
+        </div>
+        <div class="divide-y divide-slate-100 flex-1">
+          <div v-if="!pendingApprovals.length" class="p-8 sm:p-10 text-center flex flex-col items-center justify-center h-full">
+            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+              <UserCheck class="w-5 h-5" aria-hidden="true" />
+            </div>
+            <p class="text-sm font-medium text-slate-500">No pending approvals.</p>
+          </div>
+          <div
+            v-for="approval in pendingApprovals"
+            :key="approval.id"
+            class="p-4 sm:p-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row sm:items-center lg:items-stretch xl:items-center justify-between hover:bg-slate-50/70 transition-colors gap-3.5"
+          >
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 ring-1 ring-inset ring-slate-500/10 flex items-center justify-center text-slate-600 shrink-0">
+                <UserCog v-if="approval.type === 'Officer'" class="w-5 h-5" aria-hidden="true" />
+                <FolderKanban v-else class="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div class="min-w-0">
+                <p class="font-semibold text-slate-900 text-sm leading-snug break-words">{{ approval.name }}</p>
+                <p class="text-xs text-slate-500 mt-0.5 leading-snug break-words">
+                  {{ approval.role }} • {{ approval.department || 'Not assigned' }}
+                </p>
+              </div>
+            </div>
+            <div class="flex gap-2 w-full sm:w-auto lg:w-full xl:w-auto shrink-0">
+              <button
+                type="button"
+                @click="approveUser(approval.id)"
+                :disabled="approval.busy"
+                class="flex-1 sm:flex-initial lg:flex-1 xl:flex-initial justify-center px-3.5 py-2 min-h-[38px] text-xs font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 hover:bg-emerald-100 rounded-xl transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+              >
+                <CheckCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Approve</span>
+              </button>
+              <button
+                type="button"
+                @click="rejectUser(approval.id)"
+                :disabled="approval.busy"
+                class="flex-1 sm:flex-initial lg:flex-1 xl:flex-initial justify-center px-3.5 py-2 min-h-[38px] text-xs font-semibold bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20 hover:bg-red-100 rounded-xl transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
+              >
+                <XCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Reject</span>
+              </button>
             </div>
           </div>
-          <div class="bg-white p-6 rounded-[14px] shadow-sm border border-gray-50">
-            <h2 class="text-lg font-bold text-gray-900 mb-4">Complaint Category Distribution</h2>
-            <div class="relative h-64 w-full flex justify-center">
-              <canvas ref="categoryChartRef"></canvas>
+        </div>
+      </section>
+
+      <!-- Platform Activity Timeline -->
+      <section class="bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200/80 min-w-0 overflow-hidden flex flex-col">
+        <div class="p-4 sm:p-6 border-b border-slate-100 flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 text-[#1E40AF] ring-1 ring-inset ring-indigo-600/15 flex items-center justify-center shrink-0">
+            <History class="w-4 h-4" aria-hidden="true" />
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Recent Platform Activity</h2>
+        </div>
+        <div class="p-4 sm:p-6 flex-1 lg:max-h-[440px] lg:overflow-y-auto custom-scrollbar">
+          <div v-if="!platformActivity.length" class="py-6 text-center flex flex-col items-center justify-center h-full">
+            <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+              <History class="w-5 h-5" aria-hidden="true" />
+            </div>
+            <p class="text-sm font-medium text-slate-500">No recent activity.</p>
+          </div>
+          <div v-else class="relative border-l-2 border-slate-200/80 ml-2 space-y-5 py-1">
+            <div
+              v-for="activity in platformActivity"
+              :key="activity.id"
+              class="relative pl-5 min-w-0"
+            >
+              <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-white border-2 border-[#2563EB] ring-4 ring-white"></span>
+              <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-0.5 sm:gap-3 mb-1">
+                <h4 class="text-sm font-semibold text-slate-900 leading-snug break-words">
+                  {{ activity.action }}
+                </h4>
+                <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
+                  {{ activity.time }}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 leading-relaxed break-words">
+                {{ activity.description }}
+              </p>
             </div>
           </div>
-        </section>
-
-        <!-- Complex Data Tables Section -->
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
-          
-          <!-- Department Performance -->
-          <section class="xl:col-span-2 bg-white rounded-[14px] shadow-sm border border-gray-50 overflow-hidden">
-            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
-              <h2 class="text-lg font-bold text-gray-900">Department Performance</h2>
-              <button @click="router.push('/admin/departmentmanagement')" class="text-sm text-[#2563EB] font-medium hover:underline">View All</button>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse min-w-[600px]">
-                <thead>
-                  <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
-                    <th class="p-4 font-semibold whitespace-nowrap">Department</th>
-                    <th class="p-4 font-semibold text-center whitespace-nowrap">Complaints (Total/Pending)</th>
-                    <th class="p-4 font-semibold text-center whitespace-nowrap">Avg. Resolution</th>
-                    <th class="p-4 font-semibold text-center whitespace-nowrap">Score</th>
-                    <th class="p-4 font-semibold text-right whitespace-nowrap">Actions</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 text-sm">
-                  <tr v-if="!departmentPerformance.length">
-                    <td colspan="5" class="p-6 text-center text-gray-400">No complaint activity yet.</td>
-                  </tr>
-                  <tr v-for="dept in departmentPerformance" :key="dept.name" class="hover:bg-gray-50 transition-colors">
-                    <td class="p-4 font-medium text-gray-900 flex items-center gap-3 whitespace-nowrap">
-                      <div class="w-8 h-8 rounded bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                        <Building2 class="w-4 h-4" />
-                      </div>
-                      {{ dept.name }}
-                    </td>
-                    <td class="p-4 text-center whitespace-nowrap">
-                      <span class="text-gray-900 font-semibold">{{ dept.total }}</span> / 
-                      <span class="text-red-500">{{ dept.pending }}</span>
-                    </td>
-                    <td class="p-4 text-center text-gray-600 whitespace-nowrap">{{ dept.avgTime }}</td>
-                    <td class="p-4 text-center whitespace-nowrap">
-                      <span :class="['px-2 py-1 rounded-full text-xs font-semibold', dept.score >= 90 ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700']">
-                        {{ dept.score }}%
-                      </span>
-                    </td>
-                    <td class="p-4 text-right whitespace-nowrap">
-                      <button @click="router.push('/admin/departmentmanagement')" class="text-[#2563EB] hover:text-[#1E40AF] font-medium text-sm mr-3">Manage</button>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- System Alerts -->
-          <section class="bg-white rounded-[14px] shadow-sm border border-gray-50 flex flex-col">
-            <div class="p-6 border-b border-gray-100">
-              <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <AlertTriangle class="w-5 h-5 text-[#EF4444]" /> System Alerts
-              </h2>
-            </div>
-            <div class="p-6 flex-1 overflow-y-auto space-y-4 max-h-[400px] custom-scrollbar">
-              <div v-if="!systemAlerts.length" class="text-sm text-gray-400 text-center py-6">
-                No active alerts. Everything looks normal.
-              </div>
-              <div v-for="alert in systemAlerts" :key="alert.id" :class="`p-4 rounded-xl border-l-4 ${alert.borderClass} ${alert.bgClass}`">
-                <div class="flex justify-between items-start">
-                  <h4 :class="`font-semibold text-sm ${alert.textClass}`">{{ alert.title }}</h4>
-                  <span class="text-xs text-gray-500 shrink-0 ml-2">{{ alert.time }}</span>
-                </div>
-                <p class="text-sm mt-1 text-gray-600">{{ alert.message }}</p>
-              </div>
-            </div>
-          </section>
         </div>
-
-        <!-- Approvals & Activity Log -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          
-          <!-- Pending Approvals -->
-          <section class="bg-white rounded-[14px] shadow-sm border border-gray-50">
-            <div class="p-6 border-b border-gray-100">
-              <h2 class="text-lg font-bold text-gray-900">Pending Approvals</h2>
-            </div>
-            <div class="divide-y divide-gray-100">
-              <div v-if="!pendingApprovals.length" class="p-6 text-sm text-gray-400 text-center">
-                No pending approvals.
-              </div>
-              <div v-for="approval in pendingApprovals" :key="approval.id" class="p-5 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-gray-50 transition-colors gap-4">
-                <div class="flex items-center gap-4">
-                  <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 shrink-0">
-                    <UserCog v-if="approval.type === 'Officer'" class="w-5 h-5" />
-                    <FolderKanban v-else class="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p class="font-semibold text-gray-900 text-sm">{{ approval.name }}</p>
-                    <p class="text-xs text-gray-500">{{ approval.role }} • {{ approval.department || 'Not assigned' }}</p>
-                  </div>
-                </div>
-                <div class="flex gap-2 self-end sm:self-auto">
-                  <button @click="approveUser(approval.id)" :disabled="approval.busy"
-                    class="px-3 py-1.5 text-sm bg-green-50 text-green-700 hover:bg-green-100 rounded-lg transition-colors font-medium flex items-center gap-1 disabled:opacity-50">
-                    <CheckCircle class="w-4 h-4" /> Approve
-                  </button>
-                  <button @click="rejectUser(approval.id)" :disabled="approval.busy"
-                    class="px-3 py-1.5 text-sm bg-red-50 text-red-700 hover:bg-red-100 rounded-lg transition-colors font-medium flex items-center gap-1 disabled:opacity-50">
-                    <XCircle class="w-4 h-4" /> Reject
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Platform Activity Timeline -->
-          <section class="bg-white rounded-[14px] shadow-sm border border-gray-50">
-            <div class="p-6 border-b border-gray-100">
-              <h2 class="text-lg font-bold text-gray-900">Recent Platform Activity</h2>
-            </div>
-            <div class="p-6">
-              <div class="relative border-l-2 border-gray-100 ml-3 space-y-6">
-                <p v-if="!platformActivity.length" class="text-sm text-gray-400 pl-6">No recent activity.</p>
-                <div v-for="activity in platformActivity" :key="activity.id" class="relative pl-6">
-                  <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-white border-2 border-[#2563EB]"></span>
-                  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline mb-1">
-                    <h4 class="text-sm font-semibold text-gray-900">{{ activity.action }}</h4>
-                    <span class="text-xs text-gray-400">{{ activity.time }}</span>
-                  </div>
-                  <p class="text-sm text-gray-500">{{ activity.description }}</p>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-
+      </section>
+    </div>
   </div>
 </template>
 
@@ -231,10 +434,12 @@ import axios from 'axios';
 import Chart from 'chart.js/auto';
 
 // Icons
-import { 
-  Users, UserCog, HardHat, Building2, ClipboardList, 
-  CheckCircle, Megaphone, Activity, Server, Zap, 
-  AlertTriangle, ShieldCheck, XCircle, FolderKanban
+import {
+  Users, UserCog, HardHat, Building2, ClipboardList,
+  CheckCircle, Megaphone, Activity, Server, Zap,
+  AlertTriangle, ShieldCheck, XCircle, FolderKanban,
+  Calendar, Clock, ArrowRight, TrendingUp, PieChart,
+  History, UserCheck
 } from 'lucide-vue-next';
 
 const router = useRouter();
@@ -255,23 +460,23 @@ const updateClock = () => {
 
 // --- Top Stats: labels/icons are static, values come from the API ---
 const STAT_META = [
-  { key: 'total_citizens',   label: 'Total Citizens',   icon: Users,         colorClass: 'text-[#2563EB] bg-blue-100',   textClass: 'text-[#2563EB]' },
-  { key: 'total_officers',   label: 'Total Officers',   icon: UserCog,       colorClass: 'text-[#1E40AF] bg-indigo-100', textClass: 'text-[#1E40AF]' },
-  { key: 'total_workers',    label: 'Total Workers',    icon: HardHat,       colorClass: 'text-[#F59E0B] bg-yellow-100', textClass: 'text-[#F59E0B]' },
-  { key: 'total_complaints', label: 'Total Complaints', icon: ClipboardList, colorClass: 'text-[#EF4444] bg-red-100',    textClass: 'text-[#EF4444]' },
-  { key: 'resolved_today',   label: 'Resolved Today',   icon: CheckCircle,   colorClass: 'text-[#22C55E] bg-green-100', textClass: 'text-[#22C55E]' },
+  { key: 'total_citizens',   label: 'Total Citizens',   icon: Users,         colorClass: 'bg-blue-50 ring-1 ring-inset ring-blue-600/15',       textClass: 'text-[#2563EB]' },
+  { key: 'total_officers',   label: 'Total Officers',   icon: UserCog,       colorClass: 'bg-indigo-50 ring-1 ring-inset ring-indigo-600/15',   textClass: 'text-[#1E40AF]' },
+  { key: 'total_workers',    label: 'Total Workers',    icon: HardHat,       colorClass: 'bg-amber-50 ring-1 ring-inset ring-amber-600/15',     textClass: 'text-[#F59E0B]' },
+  { key: 'total_complaints', label: 'Total Complaints', icon: ClipboardList, colorClass: 'bg-red-50 ring-1 ring-inset ring-red-600/15',         textClass: 'text-[#EF4444]' },
+  { key: 'resolved_today',   label: 'Resolved Today',   icon: CheckCircle,   colorClass: 'bg-emerald-50 ring-1 ring-inset ring-emerald-600/15', textClass: 'text-[#22C55E]' },
 ];
 const topStats = ref(STAT_META.map(m => ({ ...m, value: '0', trend: '—', trendUp: true })));
 
 // System Health has no real backing data source (no server/infra monitoring
 // exists in this app) — kept as a static placeholder rather than fabricated.
 const systemHealth = ref([
-  { label: 'Server Status', value: 'Not monitored', statusColor: 'bg-gray-300' },
-  { label: 'Database Status', value: 'Not monitored', statusColor: 'bg-gray-300' },
-  { label: 'API Uptime', value: 'Not monitored', statusColor: 'bg-gray-300' },
-  { label: 'Storage Usage', value: 'Not monitored', statusColor: 'bg-gray-300' },
-  { label: 'Active Sessions', value: 'Not monitored', statusColor: 'bg-gray-300' },
-  { label: 'Last Backup', value: 'Not monitored', statusColor: 'bg-gray-300' },
+  { label: 'Server Status', value: 'Not monitored', statusColor: 'bg-slate-300' },
+  { label: 'Database Status', value: 'Not monitored', statusColor: 'bg-slate-300' },
+  { label: 'API Uptime', value: 'Not monitored', statusColor: 'bg-slate-300' },
+  { label: 'Storage Usage', value: 'Not monitored', statusColor: 'bg-slate-300' },
+  { label: 'Active Sessions', value: 'Not monitored', statusColor: 'bg-slate-300' },
+  { label: 'Last Backup', value: 'Not monitored', statusColor: 'bg-slate-300' },
 ]);
 
 const quickActions = ref([
@@ -287,9 +492,9 @@ const pendingApprovals = ref([]);
 const platformActivity = ref([]);
 
 const ALERT_STYLES = {
-  critical: { borderClass: 'border-[#EF4444]', bgClass: 'bg-red-50', textClass: 'text-[#EF4444]' },
-  warning:  { borderClass: 'border-[#F59E0B]', bgClass: 'bg-yellow-50', textClass: 'text-[#F59E0B]' },
-  info:     { borderClass: 'border-[#2563EB]', bgClass: 'bg-blue-50', textClass: 'text-[#2563EB]' },
+  critical: { borderClass: 'border-red-200/80 border-l-[#EF4444]', bgClass: 'bg-red-50/70', textClass: 'text-red-700' },
+  warning:  { borderClass: 'border-amber-200/80 border-l-[#F59E0B]', bgClass: 'bg-amber-50/70', textClass: 'text-amber-700' },
+  info:     { borderClass: 'border-blue-200/80 border-l-[#2563EB]', bgClass: 'bg-blue-50/70', textClass: 'text-[#1E40AF]' },
 };
 
 const formatRelativeTime = (isoString) => {
@@ -307,44 +512,150 @@ const formatRelativeTime = (isoString) => {
 // --- Charts ---
 const growthChartRef = ref(null);
 const categoryChartRef = ref(null);
-let growthChart, categoryChart;
+const categoryWrapperRef = ref(null);
+let growthChart = null;
+let categoryChart = null;
+let categoryResizeObserver = null;
+
+const getLegendPosition = () => {
+  const width = categoryWrapperRef.value?.clientWidth || window.innerWidth;
+  return width < 440 ? 'bottom' : 'right';
+};
 
 const initializeCharts = () => {
-  growthChart = new Chart(growthChartRef.value, {
-    type: 'line',
-    data: {
-      labels: [],
-      datasets: [
-        { label: 'New Citizens', data: [], borderColor: '#2563EB', backgroundColor: 'rgba(37, 99, 235, 0.1)', tension: 0.4, fill: true },
-        { label: 'New Workers', data: [], borderColor: '#22C55E', backgroundColor: 'transparent', tension: 0.4 }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom' } },
-      scales: { y: { beginAtZero: true, grid: { color: '#F3F4F6' } }, x: { grid: { display: false } } }
-    }
-  });
+  if (growthChartRef.value) {
+    growthChart = new Chart(growthChartRef.value, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: 'New Citizens',
+            data: [],
+            borderColor: '#2563EB',
+            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderWidth: 2,
+            tension: 0.35,
+            fill: true
+          },
+          {
+            label: 'New Workers',
+            data: [],
+            borderColor: '#22C55E',
+            backgroundColor: 'transparent',
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderWidth: 2,
+            tension: 0.35
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              boxWidth: 8,
+              padding: 16,
+              color: '#475569',
+              font: { family: 'Inter, sans-serif', size: 12, weight: '500' }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            padding: 10,
+            cornerRadius: 8,
+            titleFont: { family: 'Inter, sans-serif', size: 12, weight: '600' },
+            bodyFont: { family: 'Inter, sans-serif', size: 12 }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: '#E2E8F0' },
+            border: { display: false },
+            ticks: {
+              precision: 0,
+              color: '#64748B',
+              font: { family: 'Inter, sans-serif', size: 11 }
+            }
+          },
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: '#64748B',
+              font: { family: 'Inter, sans-serif', size: 11 },
+              maxRotation: 0,
+              autoSkipPadding: 8
+            }
+          }
+        }
+      }
+    });
+  }
 
-  categoryChart = new Chart(categoryChartRef.value, {
-    type: 'doughnut',
-    data: {
-      labels: [],
-      datasets: [{
-        data: [],
-        backgroundColor: ['#2563EB', '#1E40AF', '#F59E0B', '#EF4444', '#22C55E', '#94A3B8', '#A855F7', '#EC4899', '#14B8A6'],
-        borderWidth: 0,
-        hoverOffset: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '65%',
-      plugins: { legend: { position: 'right' } }
+  if (categoryChartRef.value) {
+    categoryChart = new Chart(categoryChartRef.value, {
+      type: 'doughnut',
+      data: {
+        labels: [],
+        datasets: [{
+          data: [],
+          backgroundColor: ['#2563EB', '#1E40AF', '#F59E0B', '#EF4444', '#22C55E', '#94A3B8', '#A855F7', '#EC4899', '#14B8A6'],
+          borderColor: '#FFFFFF',
+          borderWidth: 2,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: {
+            position: getLegendPosition(),
+            labels: {
+              usePointStyle: true,
+              boxWidth: 8,
+              padding: 12,
+              color: '#475569',
+              font: { family: 'Inter, sans-serif', size: 12, weight: '500' }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            padding: 10,
+            cornerRadius: 8,
+            titleFont: { family: 'Inter, sans-serif', size: 12, weight: '600' },
+            bodyFont: { family: 'Inter, sans-serif', size: 12 }
+          }
+        }
+      }
+    });
+
+    if (typeof ResizeObserver !== 'undefined' && categoryWrapperRef.value) {
+      categoryResizeObserver = new ResizeObserver(() => {
+        if (!categoryChart) return;
+        const nextPos = getLegendPosition();
+        if (categoryChart.options.plugins.legend.position !== nextPos) {
+          categoryChart.options.plugins.legend.position = nextPos;
+          categoryChart.update('none');
+        }
+      });
+      categoryResizeObserver.observe(categoryWrapperRef.value);
     }
-  });
+  }
 };
 
 const fetchDashboard = async () => {
@@ -441,6 +752,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (timerInterval) clearInterval(timerInterval);
+  if (categoryResizeObserver) categoryResizeObserver.disconnect();
   if (growthChart) growthChart.destroy();
   if (categoryChart) categoryChart.destroy();
 });
@@ -450,10 +762,10 @@ onUnmounted(() => {
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 .font-sans {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-/* Custom Scrollbars to match your images */
+/* Custom Scrollbars */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -463,18 +775,18 @@ onUnmounted(() => {
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: #CBD5E1;
-  border-radius: 4px;
+  border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.4s ease-out forwards;
+  animation: fadeIn 0.35s ease-out forwards;
 }
 </style>
