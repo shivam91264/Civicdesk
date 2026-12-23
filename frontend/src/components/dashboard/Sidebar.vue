@@ -11,7 +11,7 @@
 
   <aside
     aria-label="Sidebar"
-    class="sidebar-shell relative w-64 xl:w-[272px] max-w-[85vw] lg:max-w-none shrink-0 bg-[#0F172A] text-white flex flex-col overflow-hidden border-r border-slate-800/90 fixed inset-y-0 left-0 z-40 transform transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:static lg:translate-x-0 font-sans"
+    class="sidebar-shell w-64 xl:w-[272px] max-w-[85vw] lg:max-w-none shrink-0 bg-[#0F172A] text-white flex flex-col overflow-hidden border-r border-slate-800/90 fixed inset-y-0 left-0 z-40 transform transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:static lg:translate-x-0 font-sans"
     :class="isOpen
       ? 'translate-x-0 visible pointer-events-auto shadow-2xl shadow-slate-950/60 lg:shadow-none'
       : '-translate-x-full invisible lg:visible pointer-events-none lg:pointer-events-auto'"
