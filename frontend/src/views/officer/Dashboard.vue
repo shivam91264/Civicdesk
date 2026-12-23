@@ -1,375 +1,628 @@
 <template>
-      <main class="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
-        <div class="max-w-[1600px] mx-auto space-y-6 animate-fade-in">
-          
-          <!-- Header Section -->
-          <div class="flex flex-col lg:flex-row justify-between lg:items-end gap-4">
-            <div>
-              <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">{{ greeting }}, {{ officerName }}</h1>
-              <p class="text-slate-500 mt-1">Here's what's happening in your department today.</p>
+  <div class="w-full max-w-[1600px] mx-auto space-y-5 sm:space-y-6 min-w-0 font-sans antialiased text-slate-800 animate-fade-in">
+
+    <!-- Header Section -->
+    <header class="flex flex-col lg:flex-row justify-between lg:items-end gap-4 min-w-0">
+      <div class="min-w-0">
+        <h1 class="text-2xl sm:text-[28px] lg:text-3xl font-extrabold text-slate-900 tracking-[-0.025em] leading-tight break-words">
+          {{ greeting }}, {{ officerName }}
+        </h1>
+        <p class="text-sm sm:text-[15px] text-slate-500 mt-1 leading-relaxed break-words">
+          Here's what's happening in your department today.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="bg-white px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-2.5 min-w-0 max-w-full">
+          <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0" aria-hidden="true">
+            <MapPin class="w-3.5 h-3.5" />
+          </span>
+          <span class="text-xs sm:text-sm font-semibold text-slate-700 truncate">
+            {{ officerDepartment || 'No department assigned' }}
+          </span>
+        </div>
+
+        <div class="bg-white px-3.5 py-2 rounded-xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex items-center gap-2.5 min-w-0 max-w-full">
+          <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0" aria-hidden="true">
+            <Calendar class="w-3.5 h-3.5" />
+          </span>
+          <span class="text-xs sm:text-sm font-semibold text-slate-700 tabular-nums truncate">
+            {{ todayLabel }}
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top KPI Cards -->
+    <section aria-label="Key Performance Indicators" class="kpi-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-4">
+      <article
+        v-for="(kpi, idx) in kpiCards"
+        :key="idx"
+        class="group relative flex flex-col min-w-0 overflow-hidden bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-blue-300/75 hover:shadow-md hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 transition-all duration-200"
+      >
+        <div
+          class="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#3B82F6] opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
+          aria-hidden="true"
+        ></div>
+
+        <div class="flex justify-between items-start mb-3">
+          <div
+            :class="[
+              'w-9 h-9 rounded-xl ring-1 ring-inset ring-slate-900/[0.06] flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(15,23,42,0.04)] group-hover:scale-105 motion-reduce:group-hover:scale-100 transition-transform duration-200',
+              kpi.bg,
+              kpi.color
+            ]"
+            aria-hidden="true"
+          >
+            <component :is="kpi.icon" class="w-4 h-4" />
+          </div>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xl lg:text-2xl font-extrabold text-slate-900 tracking-[-0.02em] leading-none tabular-nums truncate">
+            {{ kpi.value }}
+          </p>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 mt-1.5 leading-tight truncate">
+            {{ kpi.title }}
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Main Dashboard Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+
+      <!-- Left Main Column (8 cols) -->
+      <div class="lg:col-span-8 space-y-5 sm:space-y-6 min-w-0">
+
+        <!-- Today's Overview Banner -->
+        <section class="bg-gradient-to-br from-[#1E3A8A] via-[#1E40AF] to-[#2563EB] rounded-2xl p-5 sm:p-6 text-white shadow-[0_8px_30px_-12px_rgba(37,99,235,0.45)] relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-72 h-72 bg-white opacity-[0.07] rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" aria-hidden="true"></div>
+          <div class="absolute bottom-0 left-0 w-48 h-48 bg-blue-300 opacity-[0.08] rounded-full blur-2xl translate-y-1/2 -translate-x-1/4 pointer-events-none" aria-hidden="true"></div>
+
+          <h2 class="relative z-10 text-base sm:text-lg font-extrabold tracking-tight mb-4 flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg bg-white/15 ring-1 ring-inset ring-white/20 flex items-center justify-center shrink-0" aria-hidden="true">
+              <Activity class="w-4 h-4" />
+            </span>
+            <span>Today's Overview</span>
+          </h2>
+
+          <div class="relative z-10 overview-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
+            <div class="bg-white/10 hover:bg-white/[0.14] transition-colors p-3 sm:p-3.5 rounded-xl backdrop-blur-sm border border-white/15 min-w-0">
+              <p class="text-[11px] text-blue-100 font-medium mb-1 truncate">Total Assigned</p>
+              <p class="text-xl font-extrabold tabular-nums leading-tight">{{ kpiRaw.total }}</p>
             </div>
-            
-            <div class="flex flex-wrap items-center gap-4">
-              <div class="bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100 flex items-center gap-3">
-                <MapPin class="w-4 h-4 text-[#2563EB]" />
-                <span class="text-sm font-semibold text-slate-700">{{ officerDepartment || 'No department assigned' }}</span>
-              </div>
-              <div class="bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100 flex items-center gap-3">
-                <Calendar class="w-4 h-4 text-[#2563EB]" />
-                <span class="text-sm font-semibold text-slate-700">{{ todayLabel }}</span>
-              </div>
+            <div class="bg-white/10 hover:bg-white/[0.14] transition-colors p-3 sm:p-3.5 rounded-xl backdrop-blur-sm border border-white/15 min-w-0">
+              <p class="text-[11px] text-blue-100 font-medium mb-1 truncate">Resolved</p>
+              <p class="text-xl font-extrabold tabular-nums leading-tight">{{ kpiRaw.resolved }}</p>
+            </div>
+            <div class="bg-white/10 hover:bg-white/[0.14] transition-colors p-3 sm:p-3.5 rounded-xl backdrop-blur-sm border border-white/15 min-w-0">
+              <p class="text-[11px] text-blue-100 font-medium mb-1 truncate">Active Workers</p>
+              <p class="text-xl font-extrabold tabular-nums leading-tight">{{ kpiRaw.activeWorkers }}/{{ kpiRaw.totalDeptWorkers }}</p>
+            </div>
+            <div class="bg-white/10 hover:bg-white/[0.14] transition-colors p-3 sm:p-3.5 rounded-xl backdrop-blur-sm border border-white/15 min-w-0">
+              <p class="text-[11px] text-blue-100 font-medium mb-1 truncate">Assigned</p>
+              <p class="text-xl font-extrabold tabular-nums leading-tight">{{ kpiRaw.assigned }}</p>
+            </div>
+            <div class="bg-red-500/20 hover:bg-red-500/25 transition-colors p-3 sm:p-3.5 rounded-xl backdrop-blur-sm border border-red-300/40 min-w-0">
+              <p class="text-[11px] text-red-100 font-medium mb-1 truncate">Emergencies</p>
+              <p class="text-xl font-extrabold text-red-100 tabular-nums leading-tight">{{ kpiRaw.emergency }}</p>
+            </div>
+            <div class="bg-white/10 hover:bg-white/[0.14] transition-colors p-3 sm:p-3.5 rounded-xl backdrop-blur-sm border border-white/15 min-w-0">
+              <p class="text-[11px] text-blue-100 font-medium mb-1 truncate">Feedback Rx</p>
+              <p class="text-xl font-extrabold tabular-nums leading-tight">{{ kpiRaw.feedbackTotal }}</p>
             </div>
           </div>
+        </section>
 
-          <!-- Top KPI Cards -->
-          <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-            <div v-for="(kpi, idx) in kpiCards" :key="idx" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 group relative overflow-hidden">
-              <div class="flex justify-between items-start mb-2 relative z-10">
-                <div :class="`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${kpi.bg} ${kpi.color}`">
-                  <component :is="kpi.icon" class="w-4 h-4" />
-                </div>
+        <!-- Quick Actions -->
+        <section aria-label="Quick Actions" class="quick-grid grid grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <router-link
+            v-for="action in quickActions"
+            :key="action.title"
+            :to="action.to"
+            class="group bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-blue-300/80 hover:shadow-md hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 transition-all duration-200 text-left flex flex-col items-start min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+          >
+            <div class="w-full flex items-center justify-between gap-2 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-slate-50 ring-1 ring-inset ring-slate-200/80 group-hover:bg-blue-50 group-hover:ring-blue-600/15 text-slate-500 group-hover:text-[#2563EB] flex items-center justify-center transition-colors shrink-0">
+                <component :is="action.icon" class="w-5 h-5" aria-hidden="true" />
               </div>
-              <div class="relative z-10">
-                <p class="text-xl lg:text-2xl font-extrabold text-slate-900">{{ kpi.value }}</p>
-                <p class="text-[11px] font-semibold text-slate-500 mt-0.5 leading-tight">{{ kpi.title }}</p>
+              <ChevronRight class="w-4 h-4 text-slate-300 group-hover:text-[#2563EB] group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden="true" />
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm leading-snug mb-1 group-hover:text-[#1E40AF] transition-colors">
+              {{ action.title }}
+            </h3>
+            <p class="text-xs text-slate-500 leading-relaxed">{{ action.desc }}</p>
+          </router-link>
+        </section>
+
+        <!-- Charts: Trend & Status -->
+        <section aria-label="Charts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6 min-w-0">
+          <article class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col min-w-0">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+              <h3 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight">Complaint Trends</h3>
+              <div class="relative">
+                <select
+                  aria-label="Trend timeframe"
+                  class="h-8 pl-3 pr-7 bg-slate-50/90 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 focus:border-[#2563EB] text-slate-700 text-xs font-semibold rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-4 focus:ring-[#2563EB]/10 transition-all"
+                >
+                  <option>Daily</option>
+                  <option>Weekly</option>
+                  <option>Monthly</option>
+                </select>
+                <ChevronDown class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
               </div>
             </div>
+            <div class="flex-1 relative min-h-[240px] sm:min-h-[260px] w-full min-w-0">
+              <canvas ref="trendChartRef"></canvas>
+            </div>
+          </article>
+
+          <article class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col min-w-0">
+            <h3 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight mb-4">Status Overview</h3>
+            <div class="flex-1 relative min-h-[240px] sm:min-h-[260px] w-full min-w-0 flex items-center justify-center">
+              <canvas ref="statusChartRef"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <!-- Emergency Complaints -->
+        <section class="bg-white rounded-2xl border border-red-200/90 shadow-[0_1px_3px_rgba(220,38,38,0.06)] overflow-hidden min-w-0">
+          <div class="bg-red-50/90 px-5 py-3.5 border-b border-red-100 flex items-center justify-between gap-3">
+            <h3 class="font-bold text-sm sm:text-base text-red-700 flex items-center gap-2.5 min-w-0">
+              <span class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                <span class="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+              </span>
+              <span class="truncate">Emergency Complaints</span>
+            </h3>
+            <router-link
+              to="/officer/complaints"
+              class="inline-flex items-center gap-0.5 text-xs font-bold text-red-600 hover:text-red-800 hover:underline shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/50"
+            >
+              <span>View All</span>
+              <ChevronRight class="w-3.5 h-3.5" aria-hidden="true" />
+            </router-link>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            <!-- Left Main Column (8 cols) -->
-            <div class="lg:col-span-8 space-y-6">
-              
-              <!-- Today's Overview Banner -->
-              <div class="bg-gradient-to-r from-[#1E40AF] to-[#2563EB] rounded-2xl p-6 text-white shadow-md relative overflow-hidden">
-                <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-                <h2 class="text-lg font-bold mb-4 flex items-center gap-2"><Activity class="w-5 h-5" /> Today's Overview</h2>
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                  <div class="bg-white/10 p-3 rounded-xl backdrop-blur-sm border border-white/10">
-                    <p class="text-xs text-blue-100 font-medium mb-1">Total Assigned</p>
-                    <p class="text-xl font-bold">{{ kpiRaw.total }}</p>
+          <div class="divide-y divide-slate-100">
+            <div
+              v-for="em in emergencyComplaints"
+              :key="em.id"
+              class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-red-50/30 transition-colors min-w-0"
+            >
+              <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-red-100/90 text-red-600 ring-1 ring-inset ring-red-600/15 flex items-center justify-center shrink-0">
+                  <AlertTriangle class="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="font-bold text-sm sm:text-base text-slate-900 break-words">{{ em.category }}</p>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold font-mono bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20 uppercase tracking-wider shrink-0">
+                      {{ em.id }}
+                    </span>
                   </div>
-                  <div class="bg-white/10 p-3 rounded-xl backdrop-blur-sm border border-white/10">
-                    <p class="text-xs text-blue-100 font-medium mb-1">Resolved</p>
-                    <p class="text-xl font-bold">{{ kpiRaw.resolved }}</p>
-                  </div>
-                  <div class="bg-white/10 p-3 rounded-xl backdrop-blur-sm border border-white/10">
-                    <p class="text-xs text-blue-100 font-medium mb-1">Active Workers</p>
-                    <p class="text-xl font-bold">{{ kpiRaw.activeWorkers }}/{{ kpiRaw.totalDeptWorkers }}</p>
-                  </div>
-                  <div class="bg-white/10 p-3 rounded-xl backdrop-blur-sm border border-white/10">
-                    <p class="text-xs text-blue-100 font-medium mb-1">Assigned</p>
-                    <p class="text-xl font-bold">{{ kpiRaw.assigned }}</p>
-                  </div>
-                  <div class="bg-white/10 p-3 rounded-xl backdrop-blur-sm border border-white/10 border-red-400/50">
-                    <p class="text-xs text-red-100 font-medium mb-1">Emergencies</p>
-                    <p class="text-xl font-bold text-red-200">{{ kpiRaw.emergency }}</p>
-                  </div>
-                  <div class="bg-white/10 p-3 rounded-xl backdrop-blur-sm border border-white/10">
-                    <p class="text-xs text-blue-100 font-medium mb-1">Feedback Rx</p>
-                    <p class="text-xl font-bold">{{ kpiRaw.feedbackTotal }}</p>
-                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1 flex items-center gap-1.5 break-words">
+                    <MapPin class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                    <span>{{ em.area }}</span>
+                  </p>
+                  <p class="text-xs text-slate-500 mt-1 sm:hidden tabular-nums">
+                    Submitted: <span class="font-semibold text-slate-700">{{ em.date }}</span>
+                  </p>
                 </div>
               </div>
 
-              <!-- Quick Actions -->
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <router-link v-for="action in quickActions" :key="action.title" :to="action.to" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 hover:border-[#2563EB]/30 hover:shadow-md transition-all group text-left flex flex-col items-start">
-                  <div class="w-10 h-10 rounded-xl bg-slate-50 group-hover:bg-blue-50 text-slate-500 group-hover:text-[#2563EB] flex items-center justify-center mb-3 transition-colors">
-                    <component :is="action.icon" class="w-5 h-5" />
-                  </div>
-                  <h3 class="font-bold text-slate-900 text-sm mb-1">{{ action.title }}</h3>
-                  <p class="text-xs text-slate-500">{{ action.desc }}</p>
+              <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                <div class="text-right hidden sm:block">
+                  <p class="text-[11px] text-slate-500 font-medium">Submitted</p>
+                  <p class="text-sm font-bold text-slate-900 tabular-nums">{{ em.date }}</p>
+                </div>
+                <router-link
+                  :to="em.worker ? `/officer/complaintdetails/${em.rawId}` : `/officer/assign/${em.rawId}`"
+                  class="w-full sm:w-auto min-h-[38px] inline-flex items-center justify-center px-4 py-2 bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/50"
+                >
+                  Open Case
                 </router-link>
               </div>
-
-              <!-- Charts: Trend & Status -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
-                  <div class="flex justify-between items-center mb-4">
-                    <h3 class="font-bold text-slate-900">Complaint Trends</h3>
-                    <select class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-lg focus:ring-[#2563EB] px-2 py-1 outline-none">
-                      <option>Daily</option><option>Weekly</option><option>Monthly</option>
-                    </select>
-                  </div>
-                  <div class="flex-1 relative min-h-[250px] w-full">
-                    <canvas ref="trendChartRef"></canvas>
-                  </div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
-                  <h3 class="font-bold text-slate-900 mb-4">Status Overview</h3>
-                  <div class="flex-1 relative min-h-[250px] w-full flex items-center justify-center">
-                    <canvas ref="statusChartRef"></canvas>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Emergency Complaints -->
-              <div class="bg-white rounded-2xl shadow-sm border border-red-200 overflow-hidden">
-                <div class="bg-red-50 px-5 py-3 border-b border-red-100 flex items-center justify-between">
-                  <h3 class="font-bold text-red-700 flex items-center gap-2">
-                    <div class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span></div>
-                    Emergency Complaints
-                  </h3>
-                  <router-link to="/officer/complaints" class="text-xs font-bold text-red-600 hover:underline">View All</router-link>
-                </div>
-                <div class="divide-y divide-slate-100">
-                  <div v-for="em in emergencyComplaints" :key="em.id" class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50 transition-colors">
-                    <div class="flex gap-4">
-                      <div class="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-                        <AlertTriangle class="w-6 h-6" />
-                      </div>
-                      <div>
-                        <div class="flex items-center gap-2">
-                          <p class="font-bold text-slate-900">{{ em.category }}</p>
-                          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700 uppercase tracking-wider">{{ em.id }}</span>
-                        </div>
-                        <p class="text-sm text-slate-600 mt-1 flex items-center gap-1.5"><MapPin class="w-3.5 h-3.5 text-slate-400"/> {{ em.area }}</p>
-                      </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3">
-                      <div class="text-right hidden md:block mr-4">
-                        <p class="text-xs text-slate-500 font-medium">Submitted</p>
-                        <p class="text-sm font-bold text-slate-900">{{ em.date }}</p>
-                      </div>
-                      <router-link :to="em.worker ? `/officer/complaintdetails/${em.rawId}` : `/officer/assign/${em.rawId}`" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-lg shadow-sm transition-colors w-full md:w-auto text-center">Open Case</router-link>
-                    </div>
-                  </div>
-                  <div v-if="emergencyComplaints.length === 0" class="p-6 text-center text-sm text-slate-400">No active emergencies. Good work.</div>
-                </div>
-              </div>
-
-              <!-- Recent Complaints Table -->
-              <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-                  <h3 class="font-bold text-slate-900 flex items-center gap-2"><ClipboardList class="w-5 h-5 text-[#2563EB]" /> Recent Complaints</h3>
-                  <router-link to="/officer/complaints" class="text-sm font-medium text-[#2563EB] hover:underline">View Pipeline</router-link>
-                </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left text-sm whitespace-nowrap">
-                    <thead class="bg-slate-50 text-slate-500 font-medium text-xs uppercase tracking-wider">
-                      <tr>
-                        <th class="px-5 py-3">ID</th>
-                        <th class="px-5 py-3">Citizen & Area</th>
-                        <th class="px-5 py-3">Category</th>
-                        <th class="px-5 py-3">Priority</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                      <tr v-for="cmp in recentComplaints" :key="cmp.id" class="hover:bg-slate-50 transition-colors">
-                        <td class="px-5 py-3 font-mono font-medium text-slate-900">{{ cmp.id }}</td>
-                        <td class="px-5 py-3">
-                          <p class="font-bold text-slate-900">{{ cmp.citizen }}</p>
-                          <p class="text-[11px] text-slate-500">{{ cmp.area }}</p>
-                        </td>
-                        <td class="px-5 py-3 text-slate-600">{{ cmp.category }}</td>
-                        <td class="px-5 py-3"><span :class="`px-2 py-1 rounded text-[10px] font-bold border ${priorityBadge(cmp.priority)}`">{{ cmp.priority }}</span></td>
-                        <td class="px-5 py-3"><span :class="`px-2.5 py-1 rounded-full text-[10px] font-bold ${statusBadge(cmp.status)}`">{{ cmp.status }}</span></td>
-                        <td class="px-5 py-3 text-right">
-                          <div class="flex items-center justify-end gap-2">
-                            <router-link :to="`/officer/complaintdetails/${cmp.rawId}`" class="p-1.5 text-slate-400 hover:text-[#2563EB] hover:bg-blue-50 rounded transition-colors"><Eye class="w-4 h-4" /></router-link>
-                            <router-link v-if="cmp.status === 'Assigned'" :to="`/officer/assign/${cmp.rawId}`" class="text-[11px] font-bold bg-[#2563EB] text-white px-2.5 py-1.5 rounded hover:bg-[#1E40AF] transition-colors">Assign</router-link>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- Worker Availability & Leaderboard -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
-                  <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <h3 class="font-bold text-slate-900 flex items-center gap-2"><UserCheck class="w-5 h-5 text-green-500" /> Worker Availability</h3>
-                  </div>
-                  <div class="p-5 space-y-4 flex-1">
-                    <div v-for="worker in workerAvailability" :key="worker.id" class="flex items-center justify-between p-3 border border-slate-100 rounded-xl hover:shadow-sm transition-shadow">
-                      <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-500 text-sm shrink-0">{{ initials(worker.name) }}</div>
-                        <div>
-                          <p class="text-sm font-bold text-slate-900">{{ worker.name }}</p>
-                        </div>
-                      </div>
-                      <div class="text-right">
-                        <span :class="`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${worker.status === 'Available' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`">{{ worker.status }}</span>
-                        <p class="text-xs text-slate-500 font-medium mt-1">{{ worker.activeTasks }} Active Tasks</p>
-                      </div>
-                    </div>
-                    <div v-if="workerAvailability.length === 0" class="text-center text-sm text-slate-400 py-4">No workers in your department yet.</div>
-                  </div>
-                </div>
-
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
-                  <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <h3 class="font-bold text-slate-900 flex items-center gap-2"><Award class="w-5 h-5 text-amber-500" /> Top Performers</h3>
-                  </div>
-                  <div class="p-5 space-y-4 flex-1">
-                    <div v-for="(leader, idx) in topWorkers" :key="leader.id" class="flex items-center gap-3 p-3 border border-slate-100 rounded-xl bg-gradient-to-r from-white to-slate-50">
-                      <div class="w-6 font-bold text-slate-400 text-sm text-center">#{{ idx + 1 }}</div>
-                      <div class="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-500 text-sm shrink-0">{{ initials(leader.name) }}</div>
-                      <div class="flex-1">
-                        <p class="text-sm font-bold text-slate-900">{{ leader.name }}</p>
-                        <p class="text-[10px] text-slate-500 font-medium">{{ leader.completedTasks }} Resolved</p>
-                      </div>
-                    </div>
-                    <div v-if="topWorkers.length === 0" class="text-center text-sm text-slate-400 py-4">No completed tasks yet.</div>
-                  </div>
-                </div>
-              </div>
-
             </div>
 
-            <!-- Right Sidebar Column (4 cols) -->
-            <div class="lg:col-span-4 space-y-6">
-              
-              <!-- Weather & Calendar Combo -->
-              <div class="grid grid-cols-2 gap-4">
-                <div class="bg-gradient-to-br from-blue-400 to-[#2563EB] p-4 rounded-2xl text-white shadow-sm flex flex-col justify-between">
-                  <div class="flex justify-between items-start">
-                    <MapPin class="w-4 h-4 text-blue-100" />
-                    <span class="text-2xl">🌤️</span>
-                  </div>
-                  <div class="mt-4">
-                    <p class="text-3xl font-bold">29°C</p>
-                    <p class="text-xs text-blue-100 font-medium">Partly Cloudy</p>
-                    <p class="text-xs text-blue-200 mt-1">Humidity: 65%</p>
-                  </div>
-                </div>
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
-                  <div class="flex justify-between items-start mb-2">
-                    <h3 class="font-bold text-slate-900 text-sm">Today</h3>
-                    <Calendar class="w-4 h-4 text-[#2563EB]" />
-                  </div>
-                  <div class="space-y-2 mt-2">
-                    <div class="border-l-2 border-[#2563EB] pl-2">
-                      <p class="text-xs font-bold text-slate-900">11:00 AM</p>
-                      <p class="text-[10px] text-slate-500">Dept Review Sync</p>
+            <div v-if="emergencyComplaints.length === 0" class="px-5 py-8 text-center text-sm text-slate-400">
+              No active emergencies. Good work.
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Complaints Table -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden min-w-0">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+            <h3 class="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0" aria-hidden="true">
+                <ClipboardList class="w-4 h-4" />
+              </span>
+              <span class="truncate">Recent Complaints</span>
+            </h3>
+            <router-link
+              to="/officer/complaints"
+              class="inline-flex items-center gap-0.5 text-xs sm:text-sm font-semibold text-[#2563EB] hover:text-[#1E40AF] hover:underline shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+            >
+              <span>View Pipeline</span>
+              <ChevronRight class="w-4 h-4" aria-hidden="true" />
+            </router-link>
+          </div>
+
+          <!-- Desktop & Tablet Table -->
+          <div class="hidden md:block table-scroll overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap border-collapse">
+              <thead class="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 font-semibold text-[11px] uppercase tracking-[0.06em]">
+                <tr>
+                  <th scope="col" class="px-5 py-3">ID</th>
+                  <th scope="col" class="px-5 py-3">Citizen &amp; Area</th>
+                  <th scope="col" class="px-5 py-3">Category</th>
+                  <th scope="col" class="px-5 py-3">Priority</th>
+                  <th scope="col" class="px-5 py-3">Status</th>
+                  <th scope="col" class="px-5 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                <tr v-for="cmp in recentComplaints" :key="cmp.id" class="hover:bg-slate-50/80 transition-colors">
+                  <td class="px-5 py-3.5 align-middle">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100/90 ring-1 ring-inset ring-slate-200/80 font-mono text-xs font-semibold text-slate-700 tabular-nums">
+                      {{ cmp.id }}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 align-middle max-w-[200px]">
+                    <p class="font-bold text-slate-900 truncate">{{ cmp.citizen }}</p>
+                    <p class="text-[11px] text-slate-500 truncate mt-0.5">{{ cmp.area }}</p>
+                  </td>
+                  <td class="px-5 py-3.5 text-slate-700 font-medium align-middle">{{ cmp.category }}</td>
+                  <td class="px-5 py-3.5 align-middle">
+                    <span :class="`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ring-1 ring-inset ${priorityBadge(cmp.priority)}`">
+                      {{ cmp.priority }}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 align-middle">
+                    <span :class="`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ring-1 ring-inset ${statusBadge(cmp.status)}`">
+                      {{ cmp.status }}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 text-right align-middle">
+                    <div class="flex items-center justify-end gap-1.5">
+                      <router-link
+                        :to="`/officer/complaintdetails/${cmp.rawId}`"
+                        aria-label="View complaint details"
+                        class="w-8 h-8 inline-flex items-center justify-center text-slate-400 hover:text-[#2563EB] hover:bg-blue-50 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+                      >
+                        <Eye class="w-4 h-4" aria-hidden="true" />
+                      </router-link>
+                      <router-link
+                        v-if="cmp.status === 'Assigned'"
+                        :to="`/officer/assign/${cmp.rawId}`"
+                        class="min-h-[30px] inline-flex items-center text-[11px] font-bold bg-[#2563EB] text-white px-3 py-1.5 rounded-lg hover:bg-[#1E40AF] shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/50"
+                      >
+                        Assign
+                      </router-link>
                     </div>
-                    <div class="border-l-2 border-amber-500 pl-2">
-                      <p class="text-xs font-bold text-slate-900">02:30 PM</p>
-                      <p class="text-[10px] text-slate-500">Site Insp. Ward 4</p>
-                    </div>
-                  </div>
-                </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Complaint Cards -->
+          <div class="md:hidden divide-y divide-slate-100">
+            <article v-for="cmp in recentComplaints" :key="cmp.id" class="p-4 space-y-2.5 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100/90 ring-1 ring-inset ring-slate-200/80 font-mono text-xs font-semibold text-slate-700 tabular-nums">
+                  {{ cmp.id }}
+                </span>
+                <span :class="`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ring-1 ring-inset shrink-0 ${statusBadge(cmp.status)}`">
+                  {{ cmp.status }}
+                </span>
               </div>
 
-              <!-- Operational Insights -->
-              <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
-                <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-4"><Activity class="w-4 h-4 text-[#2563EB]" /> Operational Insights</h3>
-                <div class="space-y-3">
-                  <div v-if="kpiRaw.emergency > 0" class="flex items-start gap-3 p-3 bg-red-50/50 rounded-xl border border-red-100">
-                    <AlertTriangle class="w-4 h-4 mt-0.5 shrink-0 text-red-500" />
-                    <p class="text-sm text-slate-700 leading-tight"><span class="font-bold">{{ kpiRaw.emergency }}</span> emergency complaint{{ kpiRaw.emergency === 1 ? '' : 's' }} still need attention.</p>
-                  </div>
-                  <div v-if="kpiRaw.assigned > 0" class="flex items-start gap-3 p-3 bg-amber-50/50 rounded-xl border border-amber-100">
-                    <Clock class="w-4 h-4 mt-0.5 shrink-0 text-amber-500" />
-                    <p class="text-sm text-slate-700 leading-tight"><span class="font-bold">{{ kpiRaw.assigned }}</span> complaint{{ kpiRaw.assigned === 1 ? '' : 's' }} awaiting a worker assignment.</p>
-                  </div>
-                  <div v-if="kpiRaw.avgRating != null" class="flex items-start gap-3 p-3 bg-green-50/50 rounded-xl border border-green-100">
-                    <CheckCircle class="w-4 h-4 mt-0.5 shrink-0 text-green-500" />
-                    <p class="text-sm text-slate-700 leading-tight">Citizens are rating your resolved complaints <span class="font-bold">{{ kpiRaw.avgRating }}/5</span> on average.</p>
-                  </div>
-                  <div v-if="!kpiRaw.emergency && !kpiRaw.assigned && kpiRaw.avgRating == null" class="text-sm text-slate-400 text-center py-2">Nothing needs your attention right now.</div>
-                </div>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-slate-900 break-words">{{ cmp.citizen }}</p>
+                <p class="text-xs text-slate-500 mt-0.5 break-words">{{ cmp.area }}</p>
               </div>
 
-              <!-- Upcoming Tasks -->
-              <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                <div class="p-4 border-b border-slate-100 bg-slate-50/50">
-                  <h3 class="font-bold text-slate-900 flex items-center gap-2"><CheckCircle class="w-4 h-4 text-slate-500" /> Upcoming Tasks</h3>
-                </div>
-                <div class="p-2">
-                  <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
-                    <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
-                    <span class="text-sm text-slate-700">Approve pending worker leaves</span>
-                  </label>
-                  <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
-                    <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
-                    <span class="text-sm text-slate-700">Review Weekly Analytics Report</span>
-                  </label>
-                  <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer">
-                    <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
-                    <span class="text-sm text-slate-700">Dispatch sanitation team to Sector 12</span>
-                  </label>
-                </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">{{ cmp.category }}</span>
+                <span :class="`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ring-1 ring-inset ${priorityBadge(cmp.priority)}`">
+                  {{ cmp.priority }}
+                </span>
               </div>
 
-              <!-- Citizen Feedback Overview -->
-              <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 text-center flex flex-col items-center">
-                <h3 class="font-bold text-slate-900 w-full text-left mb-4">Citizen Feedback</h3>
-                <template v-if="kpiRaw.avgRating != null">
-                  <div class="flex items-center justify-center gap-2 mb-1">
-                    <span class="text-4xl font-extrabold text-slate-900">{{ kpiRaw.avgRating }}</span>
-                    <span class="text-lg text-slate-400 font-bold">/ 5</span>
-                  </div>
-                  <div class="flex gap-1 mb-4">
-                    <Star v-for="i in 5" :key="i" class="w-5 h-5" :class="i <= Math.round(kpiRaw.avgRating) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'" />
-                  </div>
-                  <div class="w-full flex gap-2">
-                    <div class="flex-1 bg-green-50 p-2 rounded-lg border border-green-100">
-                      <p class="text-xs text-green-700 font-bold">Positive</p>
-                      <p class="text-lg font-extrabold text-green-600">{{ kpiRaw.feedbackPositivePct }}%</p>
-                    </div>
-                    <div class="flex-1 bg-red-50 p-2 rounded-lg border border-red-100">
-                      <p class="text-xs text-red-700 font-bold">Negative</p>
-                      <p class="text-lg font-extrabold text-red-500">{{ kpiRaw.feedbackNegativePct }}%</p>
-                    </div>
-                  </div>
-                  <div v-if="kpiRaw.recentFeedbackComment" class="w-full mt-4 text-left border-t border-slate-100 pt-4">
-                    <p class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Recent Comment</p>
-                    <p class="text-sm text-slate-700 italic bg-slate-50 p-3 rounded-lg border border-slate-100">"{{ kpiRaw.recentFeedbackComment }}"</p>
-                  </div>
-                </template>
-                <p v-else class="text-sm text-slate-400 py-4">No feedback received yet.</p>
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <router-link
+                  :to="`/officer/complaintdetails/${cmp.rawId}`"
+                  aria-label="View complaint details"
+                  class="min-h-[36px] min-w-[36px] inline-flex items-center justify-center text-slate-500 bg-slate-100/80 hover:text-[#2563EB] hover:bg-blue-50 rounded-xl transition-colors"
+                >
+                  <Eye class="w-4 h-4" aria-hidden="true" />
+                </router-link>
+                <router-link
+                  v-if="cmp.status === 'Assigned'"
+                  :to="`/officer/assign/${cmp.rawId}`"
+                  class="min-h-[36px] inline-flex items-center justify-center text-xs font-bold bg-[#2563EB] text-white px-4 py-1.5 rounded-xl hover:bg-[#1E40AF] shadow-sm transition-colors"
+                >
+                  Assign
+                </router-link>
               </div>
+            </article>
+          </div>
+        </section>
 
-              <!-- Recent Notifications -->
-              <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[400px]">
-                <div class="p-4 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
-                  <h3 class="font-bold text-slate-900 flex items-center gap-2"><Bell class="w-4 h-4 text-slate-500" /> Recent Alerts</h3>
-                  <router-link to="/officer/notifications" class="text-xs font-bold text-[#2563EB] hover:underline">View All</router-link>
-                </div>
-                <div class="flex-1 overflow-y-auto p-4 space-y-4">
-                  <div v-for="notif in recentNotifications" :key="notif.id" class="flex gap-3">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-100 text-blue-600">
-                      <Bell class="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p class="text-sm font-bold text-slate-900 leading-tight">{{ notif.title }}</p>
-                      <p class="text-xs text-slate-500 mt-0.5">{{ notif.time }}</p>
-                    </div>
+        <!-- Worker Availability & Leaderboard -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6 min-w-0">
+          <!-- Worker Availability -->
+          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col min-w-0">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-2.5 bg-slate-50/60">
+              <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-600/15 flex items-center justify-center shrink-0" aria-hidden="true">
+                <UserCheck class="w-4 h-4" />
+              </span>
+              <h3 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight">Worker Availability</h3>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3 flex-1">
+              <div
+                v-for="worker in workerAvailability"
+                :key="worker.id"
+                class="flex items-center justify-between gap-3 p-3 border border-slate-200/70 rounded-xl hover:border-slate-300/80 hover:bg-slate-50/60 transition-all min-w-0"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200/80 flex items-center justify-center font-bold text-slate-600 text-xs shrink-0">
+                    {{ initials(worker.name) }}
                   </div>
-                  <div v-if="recentNotifications.length === 0" class="text-center text-sm text-slate-400 py-4">No notifications yet.</div>
+                  <p class="text-sm font-bold text-slate-900 truncate">{{ worker.name }}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <span
+                    :class="[
+                      'inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ring-1 ring-inset',
+                      worker.status === 'Available'
+                        ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
+                        : 'bg-amber-50 text-amber-700 ring-amber-600/20'
+                    ]"
+                  >
+                    {{ worker.status }}
+                  </span>
+                  <p class="text-[11px] text-slate-500 font-medium mt-1 tabular-nums">{{ worker.activeTasks }} Active Tasks</p>
                 </div>
               </div>
+              <div v-if="workerAvailability.length === 0" class="text-center text-sm text-slate-400 py-6">
+                No workers in your department yet.
+              </div>
+            </div>
+          </article>
 
+          <!-- Top Performers -->
+          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col min-w-0">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-2.5 bg-slate-50/60">
+              <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-500 ring-1 ring-inset ring-amber-500/20 flex items-center justify-center shrink-0" aria-hidden="true">
+                <Award class="w-4 h-4" />
+              </span>
+              <h3 class="font-bold text-sm sm:text-base text-slate-900 tracking-tight">Top Performers</h3>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3 flex-1">
+              <div
+                v-for="(leader, idx) in topWorkers"
+                :key="leader.id"
+                class="flex items-center gap-3 p-3 border border-slate-200/70 rounded-xl bg-gradient-to-r from-white to-slate-50/80 hover:border-amber-200/80 transition-colors min-w-0"
+              >
+                <div
+                  :class="[
+                    'w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-xs tabular-nums shrink-0',
+                    idx === 0
+                      ? 'bg-amber-100 text-amber-700'
+                      : idx === 1
+                        ? 'bg-slate-200/80 text-slate-700'
+                        : 'bg-slate-100 text-slate-500'
+                  ]"
+                >
+                  #{{ idx + 1 }}
+                </div>
+                <div class="w-10 h-10 rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200/80 flex items-center justify-center font-bold text-slate-600 text-xs shrink-0">
+                  {{ initials(leader.name) }}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-bold text-slate-900 truncate">{{ leader.name }}</p>
+                  <p class="text-[11px] text-slate-500 font-medium tabular-nums">{{ leader.completedTasks }} Resolved</p>
+                </div>
+              </div>
+              <div v-if="topWorkers.length === 0" class="text-center text-sm text-slate-400 py-6">
+                No completed tasks yet.
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </div>
+
+      <!-- Right Sidebar Column (4 cols) -->
+      <aside class="lg:col-span-4 space-y-5 sm:space-y-6 min-w-0">
+
+        <!-- Weather & Calendar Combo -->
+        <div class="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4">
+          <div class="bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] p-4 rounded-2xl text-white shadow-[0_8px_24px_-12px_rgba(37,99,235,0.45)] flex flex-col justify-between min-w-0 relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 w-20 h-20 bg-white/10 rounded-full blur-xl pointer-events-none" aria-hidden="true"></div>
+            <div class="flex justify-between items-start relative z-10">
+              <MapPin class="w-4 h-4 text-blue-100 shrink-0" aria-hidden="true" />
+              <span class="text-2xl leading-none" aria-hidden="true">🌤️</span>
+            </div>
+            <div class="mt-4 relative z-10">
+              <p class="text-3xl font-extrabold tracking-tight tabular-nums leading-none">29°C</p>
+              <p class="text-xs text-blue-50 font-semibold mt-1.5">Partly Cloudy</p>
+              <p class="text-[11px] text-blue-100/90 mt-0.5 tabular-nums">Humidity: 65%</p>
             </div>
           </div>
 
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col justify-between min-w-0">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="font-bold text-slate-900 text-sm">Today</h3>
+              <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0" aria-hidden="true">
+                <Calendar class="w-3.5 h-3.5" />
+              </span>
+            </div>
+            <div class="space-y-2.5">
+              <div class="border-l-2 border-[#2563EB] pl-2.5 py-0.5">
+                <p class="text-xs font-bold text-slate-900 tabular-nums">11:00 AM</p>
+                <p class="text-[11px] text-slate-500 leading-snug">Dept Review Sync</p>
+              </div>
+              <div class="border-l-2 border-amber-500 pl-2.5 py-0.5">
+                <p class="text-xs font-bold text-slate-900 tabular-nums">02:30 PM</p>
+                <p class="text-[11px] text-slate-500 leading-snug">Site Insp. Ward 4</p>
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
+
+        <!-- Operational Insights -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 min-w-0">
+          <h3 class="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2.5 mb-4">
+            <span class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15 flex items-center justify-center shrink-0" aria-hidden="true">
+              <Activity class="w-4 h-4" />
+            </span>
+            <span>Operational Insights</span>
+          </h3>
+          <div class="space-y-2.5">
+            <div v-if="kpiRaw.emergency > 0" class="flex items-start gap-3 p-3 bg-red-50/70 rounded-xl border border-red-100/90">
+              <AlertTriangle class="w-4 h-4 mt-0.5 shrink-0 text-red-500" aria-hidden="true" />
+              <p class="text-xs sm:text-sm text-slate-700 leading-snug">
+                <span class="font-bold text-red-700 tabular-nums">{{ kpiRaw.emergency }}</span> emergency complaint{{ kpiRaw.emergency === 1 ? '' : 's' }} still need attention.
+              </p>
+            </div>
+            <div v-if="kpiRaw.assigned > 0" class="flex items-start gap-3 p-3 bg-amber-50/70 rounded-xl border border-amber-100/90">
+              <Clock class="w-4 h-4 mt-0.5 shrink-0 text-amber-500" aria-hidden="true" />
+              <p class="text-xs sm:text-sm text-slate-700 leading-snug">
+                <span class="font-bold text-amber-700 tabular-nums">{{ kpiRaw.assigned }}</span> complaint{{ kpiRaw.assigned === 1 ? '' : 's' }} awaiting a worker assignment.
+              </p>
+            </div>
+            <div v-if="kpiRaw.avgRating != null" class="flex items-start gap-3 p-3 bg-emerald-50/70 rounded-xl border border-emerald-100/90">
+              <CheckCircle class="w-4 h-4 mt-0.5 shrink-0 text-emerald-500" aria-hidden="true" />
+              <p class="text-xs sm:text-sm text-slate-700 leading-snug">
+                Citizens are rating your resolved complaints <span class="font-bold text-emerald-700 tabular-nums">{{ kpiRaw.avgRating }}/5</span> on average.
+              </p>
+            </div>
+            <div v-if="!kpiRaw.emergency && !kpiRaw.assigned && kpiRaw.avgRating == null" class="text-sm text-slate-400 text-center py-3">
+              Nothing needs your attention right now.
+            </div>
+          </div>
+        </section>
+
+        <!-- Upcoming Tasks -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden min-w-0">
+          <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/60">
+            <h3 class="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200/80 flex items-center justify-center shrink-0" aria-hidden="true">
+                <CheckCircle class="w-3.5 h-3.5" />
+              </span>
+              <span>Upcoming Tasks</span>
+            </h3>
+          </div>
+          <div class="p-2.5 space-y-0.5">
+            <label class="flex items-start gap-3 p-2.5 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors">
+              <input type="checkbox" class="w-4 h-4 mt-0.5 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB] shrink-0" />
+              <span class="text-sm text-slate-700 leading-snug">Approve pending worker leaves</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors">
+              <input type="checkbox" class="w-4 h-4 mt-0.5 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB] shrink-0" />
+              <span class="text-sm text-slate-700 leading-snug">Review Weekly Analytics Report</span>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 hover:bg-slate-50 rounded-xl cursor-pointer transition-colors">
+              <input type="checkbox" class="w-4 h-4 mt-0.5 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB] shrink-0" />
+              <span class="text-sm text-slate-700 leading-snug">Dispatch sanitation team to Sector 12</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Citizen Feedback Overview -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 text-center flex flex-col items-center min-w-0">
+          <h3 class="font-bold text-sm sm:text-base text-slate-900 w-full text-left mb-4">Citizen Feedback</h3>
+          <template v-if="kpiRaw.avgRating != null">
+            <div class="flex items-baseline justify-center gap-1.5 mb-2">
+              <span class="text-4xl font-extrabold text-slate-900 tracking-tight tabular-nums leading-none">{{ kpiRaw.avgRating }}</span>
+              <span class="text-base text-slate-400 font-bold tabular-nums">/ 5</span>
+            </div>
+            <div class="flex gap-1 mb-5" :aria-label="`${kpiRaw.avgRating} out of 5 stars`">
+              <Star
+                v-for="i in 5"
+                :key="i"
+                class="w-5 h-5"
+                :class="i <= Math.round(kpiRaw.avgRating) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'"
+                aria-hidden="true"
+              />
+            </div>
+            <div class="w-full grid grid-cols-2 gap-2.5">
+              <div class="bg-emerald-50/80 p-3 rounded-xl border border-emerald-100/90">
+                <p class="text-[11px] text-emerald-700 font-bold uppercase tracking-wider">Positive</p>
+                <p class="text-xl font-extrabold text-emerald-600 tabular-nums mt-0.5">{{ kpiRaw.feedbackPositivePct }}%</p>
+              </div>
+              <div class="bg-red-50/80 p-3 rounded-xl border border-red-100/90">
+                <p class="text-[11px] text-red-700 font-bold uppercase tracking-wider">Negative</p>
+                <p class="text-xl font-extrabold text-red-500 tabular-nums mt-0.5">{{ kpiRaw.feedbackNegativePct }}%</p>
+              </div>
+            </div>
+            <div v-if="kpiRaw.recentFeedbackComment" class="w-full mt-4 text-left border-t border-slate-100 pt-4">
+              <p class="text-[11px] font-bold text-slate-500 uppercase tracking-[0.06em] mb-2">Recent Comment</p>
+              <p class="text-sm text-slate-700 italic bg-slate-50/90 p-3 rounded-xl border border-slate-200/70 leading-relaxed break-words">
+                "{{ kpiRaw.recentFeedbackComment }}"
+              </p>
+            </div>
+          </template>
+          <p v-else class="text-sm text-slate-400 py-5">No feedback received yet.</p>
+        </section>
+
+        <!-- Recent Notifications -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden flex flex-col max-h-[400px] min-w-0">
+          <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/60 flex justify-between items-center gap-3 shrink-0">
+            <h3 class="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200/80 flex items-center justify-center shrink-0" aria-hidden="true">
+                <Bell class="w-3.5 h-3.5" />
+              </span>
+              <span class="truncate">Recent Alerts</span>
+            </h3>
+            <router-link
+              to="/officer/notifications"
+              class="inline-flex items-center gap-0.5 text-xs font-bold text-[#2563EB] hover:text-[#1E40AF] hover:underline shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+            >
+              <span>View All</span>
+              <ChevronRight class="w-3.5 h-3.5" aria-hidden="true" />
+            </router-link>
+          </div>
+          <div class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-3.5">
+            <div v-for="notif in recentNotifications" :key="notif.id" class="flex items-start gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-blue-50 text-[#2563EB] ring-1 ring-inset ring-blue-600/15" aria-hidden="true">
+                <Bell class="w-3.5 h-3.5" />
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900 leading-snug break-words">{{ notif.title }}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">{{ notif.time }}</p>
+              </div>
+            </div>
+            <div v-if="recentNotifications.length === 0" class="text-center text-sm text-slate-400 py-6">
+              No notifications yet.
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+  </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
-import Sidebar from '@/components/dashboard/Sidebar.vue'
-import DashboardNavbar from '@/components/dashboard/DashboardNavbar.vue'
 import Chart from 'chart.js/auto'
-import { 
-  MapPin, Calendar, TrendingUp, TrendingDown, Activity, ClipboardList, Users, 
-  UserCheck, Clock, ShieldCheck, Building, CheckCircle, AlertTriangle, Search, 
-  BarChart3, PieChart, Star, FileText, Bell, Award, Flag, Edit, Settings, Eye
+import {
+  MapPin, Calendar, Activity, ClipboardList, Users,
+  UserCheck, Clock, ShieldCheck, CheckCircle, AlertTriangle,
+  BarChart3, Star, FileText, Bell, Award, Settings, Eye,
+  ChevronDown, ChevronRight
 } from 'lucide-vue-next'
 
 const API_BASE = '/api/officer'
 const authHeaders = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
-const isSidebarOpen = ref(false)
 const router = useRouter()
 
 const officerName = ref('Officer')
@@ -399,12 +652,12 @@ const initials = (name) => {
 }
 
 const kpiCards = computed(() => [
-  { title: 'Total Assigned', value: String(kpiRaw.total), icon: ClipboardList, bg: 'bg-blue-50', color: 'text-blue-600' },
-  { title: 'Assigned', value: String(kpiRaw.assigned), icon: ShieldCheck, bg: 'bg-amber-50', color: 'text-amber-500' },
-  { title: 'In Progress', value: String(kpiRaw.inProgress), icon: Settings, bg: 'bg-purple-50', color: 'text-purple-500' },
-  { title: 'Resolved', value: String(kpiRaw.resolved), icon: CheckCircle, bg: 'bg-green-50', color: 'text-green-500' },
-  { title: 'Emergencies', value: String(kpiRaw.emergency), icon: AlertTriangle, bg: 'bg-red-50', color: 'text-red-500' },
-  { title: 'Active Workers', value: `${kpiRaw.activeWorkers}/${kpiRaw.totalDeptWorkers}`, icon: Users, bg: 'bg-teal-50', color: 'text-teal-500' },
+  { title: 'Total Assigned', value: String(kpiRaw.total), icon: ClipboardList, bg: 'bg-blue-50', color: 'text-[#2563EB]' },
+  { title: 'Assigned', value: String(kpiRaw.assigned), icon: ShieldCheck, bg: 'bg-amber-50', color: 'text-amber-600' },
+  { title: 'In Progress', value: String(kpiRaw.inProgress), icon: Settings, bg: 'bg-purple-50', color: 'text-purple-600' },
+  { title: 'Resolved', value: String(kpiRaw.resolved), icon: CheckCircle, bg: 'bg-emerald-50', color: 'text-emerald-600' },
+  { title: 'Emergencies', value: String(kpiRaw.emergency), icon: AlertTriangle, bg: 'bg-red-50', color: 'text-red-600' },
+  { title: 'Active Workers', value: `${kpiRaw.activeWorkers}/${kpiRaw.totalDeptWorkers}`, icon: Users, bg: 'bg-teal-50', color: 'text-teal-600' },
   { title: 'Avg Resol. Time', value: kpiRaw.avgResolutionHours != null ? `${kpiRaw.avgResolutionHours}h` : '—', icon: Clock, bg: 'bg-slate-100', color: 'text-slate-600' },
 ])
 
@@ -416,12 +669,23 @@ const quickActions = [
 ]
 
 const priorityBadge = (priority) => {
-  const map = { 'Emergency': 'bg-red-50 text-red-700 border-red-200', 'High': 'bg-orange-50 text-orange-700 border-orange-200', 'Medium': 'bg-blue-50 text-blue-700 border-blue-200', 'Low': 'bg-slate-50 text-slate-600 border-slate-200' }
-  return map[priority]
+  const map = {
+    'Emergency': 'bg-red-50 text-red-700 ring-red-600/20',
+    'High': 'bg-orange-50 text-orange-700 ring-orange-600/20',
+    'Medium': 'bg-blue-50 text-blue-700 ring-blue-600/20',
+    'Low': 'bg-slate-100 text-slate-600 ring-slate-500/20'
+  }
+  return map[priority] || 'bg-slate-100 text-slate-600 ring-slate-500/20'
 }
+
 const statusBadge = (status) => {
-  const map = { 'Assigned': 'bg-purple-100 text-purple-700', 'In Progress': 'bg-amber-100 text-amber-700', 'Resolved': 'bg-green-100 text-green-700', 'Closed': 'bg-slate-200 text-slate-600' }
-  return map[status] || 'bg-slate-100 text-slate-700'
+  const map = {
+    'Assigned': 'bg-purple-50 text-purple-700 ring-purple-600/20',
+    'In Progress': 'bg-amber-50 text-amber-700 ring-amber-600/20',
+    'Resolved': 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+    'Closed': 'bg-slate-100 text-slate-600 ring-slate-500/20'
+  }
+  return map[status] || 'bg-slate-100 text-slate-700 ring-slate-500/20'
 }
 
 const trendChartRef = ref(null)
@@ -441,12 +705,51 @@ const renderCharts = () => {
           label: 'Complaints',
           data: weeklyTrend.value.map(d => d.count),
           borderColor: '#2563EB',
-          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          borderWidth: 2.5,
+          backgroundColor: (context) => {
+            const { ctx, chartArea } = context.chart
+            if (!chartArea) return 'rgba(37, 99, 235, 0.12)'
+            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom)
+            gradient.addColorStop(0, 'rgba(37, 99, 235, 0.18)')
+            gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)')
+            return gradient
+          },
+          pointBackgroundColor: '#ffffff',
+          pointBorderColor: '#2563EB',
+          pointBorderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 5,
           fill: true,
           tension: 0.4
         }]
       },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } } } }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleFont: { family: 'Inter, sans-serif', size: 12, weight: '600' },
+            bodyFont: { family: 'Inter, sans-serif', size: 12 },
+            padding: 10,
+            cornerRadius: 8,
+            displayColors: false
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#64748b', font: { family: 'Inter, sans-serif', size: 11 } }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(226, 232, 240, 0.7)' },
+            ticks: { color: '#64748b', font: { family: 'Inter, sans-serif', size: 11 }, precision: 0 }
+          }
+        }
+      }
     })
   }
 
@@ -458,10 +761,37 @@ const renderCharts = () => {
         datasets: [{
           data: Object.values(statusBreakdown),
           backgroundColor: ['#8B5CF6', '#F59E0B', '#22C55E', '#94A3B8'],
-          borderWidth: 0
+          borderColor: '#ffffff',
+          borderWidth: 2,
+          hoverOffset: 4
         }]
       },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'right', labels: { boxWidth: 10 } } } }
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              boxWidth: 10,
+              boxHeight: 10,
+              usePointStyle: true,
+              pointStyle: 'circle',
+              padding: 14,
+              color: '#475569',
+              font: { family: 'Inter, sans-serif', size: 11, weight: '600' }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0f172a',
+            titleFont: { family: 'Inter, sans-serif', size: 12, weight: '600' },
+            bodyFont: { family: 'Inter, sans-serif', size: 12 },
+            padding: 10,
+            cornerRadius: 8
+          }
+        }
+      }
     })
   }
 }
@@ -512,14 +842,67 @@ onUnmounted(() => {
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-.font-sans { font-family: 'Inter', sans-serif; }
 
-.animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.font-sans {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
 
-/* Custom Scrollbar for Main Area */
-.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+/* Single-column KPI and overview tiles on very small phones (320px) */
+@media (max-width: 349px) {
+  .kpi-grid,
+  .overview-grid,
+  .quick-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none;
+  }
+}
+
+/* Custom Scrollbar for Alerts & Tables */
+.custom-scrollbar,
+.table-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar,
+.table-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track,
+.table-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb,
+.table-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.5);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.table-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.7);
+}
 </style>
